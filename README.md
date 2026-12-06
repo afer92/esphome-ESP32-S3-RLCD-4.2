@@ -44,7 +44,7 @@ Before compiling and flashing `esp32s3rlcd.yaml`, update the following parameter
    wifi_password: "Your_WiFi_Password"
    ```
 
-2. **Language / Localization** — The display defaults to French. Uncomment the English block under `substitutions:` at the top of `esp32s3rlcd.yaml` to switch the UI to English.
+2. **Language / Localization** — The display defaults to French and can be switched between **Français** and **English** at any time directly from Home Assistant via the **Language** selector entity (`select.waveshare_esp32_s3_rlcd_42_language`) under the device's **Configuration** section (no recompilation required).
 
 3. **Static IP Address** — Update or remove the `manual_ip` section under `wifi:` (add `dns1:` if domain resolution is needed):
    ```yaml
@@ -160,7 +160,7 @@ Avant de compiler et flasher `esp32s3rlcd.yaml`, adaptez les éléments suivants
    wifi_password: "Votre_Mot_De_Passe_WiFi"
    ```
 
-2. **Langue de l'affichage** — L'interface est configurée en français par défaut. Décommentez le bloc anglais sous `substitutions:` en haut de `esp32s3rlcd.yaml` pour basculer l'affichage en anglais.
+2. **Langue de l'affichage** — L'interface est configurée en français par défaut et peut être basculée entre **Français** et **English** à tout moment directement depuis Home Assistant via le sélecteur **Language** (`select.waveshare_esp32_s3_rlcd_42_language`) dans la section **Configuration** de l'appareil (aucune recompilation requise).
 
 3. **Adresse IP statique** — Modifiez ou supprimez le bloc `manual_ip` sous `wifi:` selon votre réseau local :
    ```yaml
