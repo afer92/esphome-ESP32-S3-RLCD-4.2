@@ -1,5 +1,17 @@
 # Changelog
 
+## [v1.1.0] - 2026-12-06
+
+#### ✨ What's New
+* **Web Installer (ESP Web Tools)**: Flash the **Waveshare ESP32-S3-RLCD-4.2** board directly from Google Chrome or Microsoft Edge via GitHub Pages (with built-in Wi-Fi provisioning via Improv Serial / captive portal).
+* **Runtime Language Switch in Home Assistant**: Added a **Language** selector entity (`Français` / `English`) to dynamically switch the entire on-screen UI (labels, wind directions, forecast text, and date format) without recompiling the firmware.
+
+#### 🔧 Fixes & Improvements
+* **Wi-Fi Configuration**: Fixed the `!secret wifi_ssid` reference in `esp32s3rlcd.yaml`.
+* **CI/CD & Documentation Automation**: Automated `firmware.factory.bin` builds, screen preview generation, and bilingual changelog updates (`CHANGELOG.md` and `CHANGELOG.fr.md`).
+
+---
+
 ## [v1.0.0] - 2026-12-06
 
 #### 📝 Overview
@@ -27,4 +39,5 @@ First stable release (**v1.0.0**) of the **ESPHome** configuration for the **Wav
 
 All notable changes to this project are documented in this file.
 
+[v1.1.0]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.0.0...v1.1.0
 [v1.0.0]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/releases/tag/v1.0.0
