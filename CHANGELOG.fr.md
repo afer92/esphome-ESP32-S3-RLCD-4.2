@@ -1,0 +1,26 @@
+# Journal des modifications (Changelog)
+
+Toutes les modifications notables de ce projet sont documentées dans ce fichier.
+
+## [v1.0.0] - 2026-12-06
+
+#### 📝 Présentation
+Première version stable (**v1.0.0**) de la configuration **ESPHome** dédiée à l'écran réflectif **Waveshare ESP32-S3-RLCD-4.2** (400×300 px) avec intégration complète à **Home Assistant**.
+
+#### ✨ Fonctionnalités principales
+* **Affichage RLCD complet (ST7305)** :
+  * **Intérieur** : Température et humidité en temps réel via le capteur intégré **SHTC3**.
+  * **Extérieur** : Température, humidité, vitesse/direction du vent et prochaine évolution météo synchronisées depuis Home Assistant.
+  * **Système** : Niveau de batterie (tension, pourcentage et jauge dynamique), qualité du signal Wi-Fi, état du microphone, heure/date (RTC PCF85063 + synchronisation HA), SSID et adresse IP.
+* **Assistant Vocal & Audio** :
+  * Détection locale du mot-clé (`okay_nabu`) via `micro_wake_word` (codec ADC ES7210) et réponses vocales via le DAC ES8311.
+  * Boutons physiques fonctionnels : **Boot (GPIO0)** pour déclencher l'écoute manuelle et **Key (GPIO18)** pour couper le micro ou réveiller l'appareil.
+* **Gestion de l'énergie** :
+  * Mode **Deep Sleep** configurable directement depuis Home Assistant (durée de sommeil ajustable, mode OTA et interrupteur de maintien éveillé).
+* **Localisation intégrée** :
+  * Interface en **français** par défaut avec possibilité de basculer facilement en **anglais** via les substitutions en tête de fichier.
+
+#### ⚙️ Prérequis
+* Carte **Waveshare ESP32-S3-RLCD-4.2**.
+* Fichiers de polices requis dans votre dossier ESPHome : `fonts/materialdesignicons-webfont.ttf`.
+* Entités Home Assistant configurées : `weather.forecast_maison`, `sensor.meteo_prochain_changement` et `input_boolean.ota_mod` (adaptables dans le YAML).
