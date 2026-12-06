@@ -320,6 +320,18 @@ display:
       char buf[32];
       int x1, y1, w, h;
 
+      // Sélection dynamique de la langue via Home Assistant (select.language)
+      bool is_en = (id(ui_language).current_option() == "English");
+
+      const char* lbl_indoor       = is_en ? "INDOOR" : "INTÉRIEUR";
+      const char* lbl_outdoor      = is_en ? "OUTDOOR" : "EXTÉRIEUR";
+      const char* lbl_next_prefix  = is_en ? "Next: %s" : "Ensuite : %s";
+      const char* lbl_next_at      = is_en ? "Next: at %s" : "Ensuite : à %s";
+      const char* lbl_hour_suffix  = is_en ? ":00" : "h";
+      const char* lbl_disconnected = is_en ? "Disconnected" : "Déconnecté";
+      const char* fmt_time_str     = "%H:%M";
+      const char* fmt_date_str     = is_en ? "%Y-%m-%d" : "%d/%m/%Y";
+
       // 1. Remplir l'écran en blanc (fond)
       it.fill(Color::WHITE);
 
@@ -360,7 +372,7 @@ display:
 
       // 2A. Colonne Gauche : INTÉRIEUR (x = 0 -> 200, y = 40 -> 215)
       it.print(15, 58, id(font_mdi_status), Color::BLACK, TextAlign::CENTER_LEFT, "\U000F02DC");
-      it.print(44, 58, id(font_label), Color::BLACK, TextAlign::CENTER_LEFT, "${txt_indoor}");
+      it.print(44, 58, id(font_label), Color::BLACK, TextAlign::CENTER_LEFT, lbl_indoor);
 
       float t_in = id(temp_sensor).has_state() ? id(temp_sensor).state : id(gtemp);
       snprintf(buf, sizeof(buf), "%.1f", t_in);
@@ -376,7 +388,7 @@ display:
 
       // 2B. Colonne Droite : EXTÉRIEUR (x = 200 -> 400, y = 40 -> 215)
       it.print(215, 58, id(font_mdi_status), Color::BLACK, TextAlign::CENTER_LEFT, "\U000F0405");
-      it.print(244, 58, id(font_label), Color::BLACK, TextAlign::CENTER_LEFT, "${txt_outdoor}");
+      it.print(244, 58, id(font_label), Color::BLACK, TextAlign::CENTER_LEFT, lbl_outdoor);
 
       // Température extérieure
       if (id(ha_weather_temperature).has_state()) {
@@ -411,7 +423,9 @@ display:
       it.print(390 - w - 4, 122, id(font_mdi_inline), Color::BLACK, TextAlign::CENTER_RIGHT, "\U000F058C");
 
       // Vitesse et direction du vent (agrandi en font_medium 20 px + icône 24 px)
-      const char* wind_dirs[] = { ${txt_wind_dirs} };
+      const char* wind_dirs_fr[] = {"N", "NE", "E", "SE", "S", "SO", "O", "NO"};
+      const char* wind_dirs_en[] = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+      const char** wind_dirs = is_en ? wind_dirs_en : wind_dirs_fr;
       const char* dir_str = (id(gweather_wind_dir) >= 0 && id(gweather_wind_dir) <= 7) ? wind_dirs[id(gweather_wind_dir)] : "--";
       it.print(215, 152, id(font_mdi_status), Color::BLACK, TextAlign::CENTER_LEFT, "\U000F059D");
       if (id(ha_weather_wind).has_state()) {
@@ -422,16 +436,16 @@ display:
         it.print(244, 152, id(font_medium), Color::BLACK, TextAlign::CENTER_LEFT, "-- km/h");
       }
 
-      // Dernière ligne (y = 186) : "Ensuite : à xh" en font_medium (20 px) + icône météo (28 px)
+      // Dernière ligne (y = 186) : "Ensuite : à xh" / "Next: at x:00" en font_medium (20 px) + icône météo (28 px)
       std::string next_str = id(ha_weather_next).has_state() ? id(ha_weather_next).state : id(gweather_next);
 
-      std::string next_hour = "--${txt_hour_suffix}";
+      std::string next_hour = std::string("--") + lbl_hour_suffix;
       for (size_t i = 0; i < next_str.length(); i++) {
         if (isdigit(next_str[i])) {
           size_t start = i;
           while (i < next_str.length() && isdigit(next_str[i])) i++;
           if (i < next_str.length() && (next_str[i] == 'h' || next_str[i] == 'H' || next_str[i] == ':')) {
-            next_hour = next_str.substr(start, i - start) + "${txt_hour_suffix}";
+            next_hour = next_str.substr(start, i - start) + lbl_hour_suffix;
             break;
           }
         }
@@ -461,10 +475,10 @@ display:
         next_w_idx = 9;
       }
 
-      if (next_hour == "--${txt_hour_suffix}") {
-        it.printf(215, 186, id(font_medium), Color::BLACK, TextAlign::CENTER_LEFT, "${txt_next_prefix}", next_str.c_str());
+      if (next_hour == (std::string("--") + lbl_hour_suffix)) {
+        it.printf(215, 186, id(font_medium), Color::BLACK, TextAlign::CENTER_LEFT, lbl_next_prefix, next_str.c_str());
       } else {
-        snprintf(buf, sizeof(buf), "${txt_next_at}", next_hour.c_str());
+        snprintf(buf, sizeof(buf), lbl_next_at, next_hour.c_str());
         it.print(215, 186, id(font_medium), Color::BLACK, TextAlign::CENTER_LEFT, buf);
         it.get_text_bounds(215, 186, buf, id(font_medium), TextAlign::CENTER_LEFT, &x1, &y1, &w, &h);
         it.print(215 + w + 6, 186, id(font_mdi_weather_small), Color::BLACK, TextAlign::CENTER_LEFT, weather_icons[next_w_idx]);
@@ -500,8 +514,8 @@ display:
       // 4. Pied de page : Heure à gauche, SSID + IP au centre, Date à droite (245 -> 300 px)
       auto now = id(esptime).now();
       if (now.is_valid()) {
-        it.strftime(15, 262, id(font_label), Color::BLACK, TextAlign::TOP_LEFT, "${fmt_time}", now);
-        it.strftime(385, 262, id(font_label), Color::BLACK, TextAlign::TOP_RIGHT, "${fmt_date}", now);
+        it.strftime(15, 262, id(font_label), Color::BLACK, TextAlign::TOP_LEFT, fmt_time_str, now);
+        it.strftime(385, 262, id(font_label), Color::BLACK, TextAlign::TOP_RIGHT, fmt_date_str, now);
       } else {
         it.print(15, 262, id(font_label), Color::BLACK, TextAlign::TOP_LEFT, "--:--");
         it.print(385, 262, id(font_label), Color::BLACK, TextAlign::TOP_RIGHT, "--/--/----");
@@ -515,7 +529,7 @@ display:
           it.printf(200, 272, id(font_small), Color::BLACK, TextAlign::TOP_CENTER, "%s", id(wifi_ip).state.c_str());
         }
       } else {
-        it.print(200, 265, id(font_small), Color::BLACK, TextAlign::TOP_CENTER, "${txt_disconnected}");
+        it.print(200, 265, id(font_small), Color::BLACK, TextAlign::TOP_CENTER, lbl_disconnected);
       }
 
 
@@ -852,6 +866,21 @@ script:
       - delay: 200ms
       - micro_wake_word.start:
 
+select:
+  - platform: template
+    name: "Language"
+    id: ui_language
+    icon: mdi:translate
+    entity_category: "config"
+    optimistic: true
+    restore_value: true
+    options:
+      - "Français"
+      - "English"
+    initial_option: "Français"
+    set_action:
+      - component.update: my_display
+
 switch:
   - platform: gpio
     id: speaker_enable
@@ -949,7 +978,7 @@ binary_sensor:
   - platform: homeassistant
     name: "OTA Mode"
     id: ota_mode
-    entity_id: input_boolean.ota_mod
+    entity_id: input_boolean.ota_mod_ccb4fc
     on_press:
       then:
         - lambda: |- 
