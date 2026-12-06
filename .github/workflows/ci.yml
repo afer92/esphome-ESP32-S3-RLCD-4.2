@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "esp32s3rlcd.yaml"
+      - "scripts/update_readme_links.py"
       - ".github/workflows/ci.yml"
   pull_request:
     paths:
@@ -35,22 +36,22 @@ jobs:
       - name: Prepare build environment and web-installer config
         run: |
           cat << 'EOF' > secrets.yaml
-          wifi_ssid: ""
-          wifi_password: ""
+          wifi_ssid: "CI_Test_SSID"
+          wifi_password: "CI_Test_Password"
           EOF
           mkdir -p fonts
           npm install --no-save @mdi/font
           cp node_modules/@mdi/font/fonts/materialdesignicons-webfont.ttf fonts/materialdesignicons-webfont.ttf
 
-          # Création d'une copie dédiée au Web Installer (sans IP statique fixe + avec Improv Serial)
           cp esp32s3rlcd.yaml esp32s3rlcd_web.yaml
           python3 -c '
           import re
           with open("esp32s3rlcd_web.yaml", "r", encoding="utf-8") as f:
               txt = f.read()
-          # Retire manual_ip pour permettre le DHCP chez tous les utilisateurs
+          txt = re.sub(r"  ssid: !secret [^\n]+\n", "", txt)
+          txt = re.sub(r"  password: !secret [^\n]+\n", "", txt)
+          txt = re.sub(r"  fast_connect: true[^\n]*\n", "", txt)
           txt = re.sub(r"  manual_ip:\n(?:    [^\n]+\n)+", "", txt)
-          # Ajoute improv_serial et captive_portal pour la configuration Wi-Fi depuis le navigateur
           txt += "\nimprov_serial:\ncaptive_portal:\n"
           with open("esp32s3rlcd_web.yaml", "w", encoding="utf-8") as f:
               f.write(txt)
@@ -82,23 +83,13 @@ jobs:
             .esphome/build/waveshare-esp32-s3-rlcd-42/.pioenvs/waveshare-esp32-s3-rlcd-42/firmware.factory.bin
           retention-days: 30
 
-      - name: Publish firmware.factory.bin to docs/ for GitHub Pages
+      - name: Publish firmware.factory.bin and update README links
         if: github.ref == 'refs/heads/main'
         run: |
           cp .esphome/build/waveshare-esp32-s3-rlcd-42/.pioenvs/waveshare-esp32-s3-rlcd-42/firmware.factory.bin docs/firmware.factory.bin
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@https://github.com"
-          git add docs/firmware.factory.bin
-          if ! git diff --staged --quiet; then
-            git commit -m "build(web-installer): update firmware.factory.bin"
-            git push
+          if [ -f scripts/update_readme_links.py ]; then
+            python3 scripts/update_readme_links.py
           fi
-
-      - name: Update README badges and publish firmware.factory.bin
-        if: github.ref == 'refs/heads/main'
-        run: |
-          python3 scripts/update_readme_links.py
-          cp .esphome/build/waveshare-esp32-s3-rlcd-42/.pioenvs/waveshare-esp32-s3-rlcd-42/firmware.factory.bin docs/firmware.factory.bin
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@https://github.com"
           git add README.md docs/firmware.factory.bin
