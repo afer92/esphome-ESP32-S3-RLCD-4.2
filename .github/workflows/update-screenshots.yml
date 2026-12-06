@@ -1,0 +1,41 @@
+name: Update Display Screenshots
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "esp32s3rlcd.yaml"
+      - "scripts/render_preview.py"
+      - "fonts/materialdesignicons-webfont.ttf"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render-screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Pillow
+        run: pip install pillow
+
+      - name: Generate screen.jpg and screen_en.jpg
+        run: python3 scripts/render_preview.py
+
+      - name: Commit and push updated screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add docs/screen.jpg docs/screen_en.jpg
+          if ! git diff --staged --quiet; then
+            git commit -m "docs(screenshots): regenerate screen previews"
+            git push
+          fi
