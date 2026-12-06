@@ -30,7 +30,7 @@ This setup turns the board into a low-power indoor/outdoor weather station and a
 
 ### 📋 Requirements
 
-* **Hardware**: [Waveshare ESP32-S3-RLCD-4.2](https://waveshare.com)
+* **Hardware**: [Waveshare ESP32-S3-RLCD-4.2](https://docs.waveshare.com/ESP32-S3-RLCD-4.2)
 * **ESPHome**: Version **2026.11.0** or newer (required for native `st7305` support).
 * **Fonts**: Place `materialdesignicons-webfont.ttf` inside your ESPHome `fonts/` directory.
 
@@ -146,7 +146,7 @@ Ce projet transforme la carte en station météo intérieure/extérieure basse c
 
 ### 📋 Prérequis
 
-* **Matériel** : [Waveshare ESP32-S3-RLCD-4.2](https://waveshare.com)
+* **Matériel** : [Waveshare ESP32-S3-RLCD-4.2](https://docs.waveshare.com/ESP32-S3-RLCD-4.2)
 * **ESPHome** : Version **2026.11.0** ou supérieure (requise pour le support natif du pilote `st7305`).
 * **Polices** : Placez le fichier `materialdesignicons-webfont.ttf` dans votre dossier `fonts/` d'ESPHome.
 
