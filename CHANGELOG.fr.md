@@ -1,7 +1,5 @@
 # Journal des modifications (Changelog)
 
-Toutes les modifications notables de ce projet sont documentées dans ce fichier.
-
 ## [v1.0.0] - 2026-12-06
 
 #### 📝 Présentation
@@ -24,3 +22,9 @@ Première version stable (**v1.0.0**) de la configuration **ESPHome** dédiée �
 * Carte **Waveshare ESP32-S3-RLCD-4.2**.
 * Fichiers de polices requis dans votre dossier ESPHome : `fonts/materialdesignicons-webfont.ttf`.
 * Entités Home Assistant configurées : `weather.forecast_maison`, `sensor.meteo_prochain_changement` et `input_boolean.ota_mod` (adaptables dans le YAML).
+
+---
+
+Toutes les modifications notables de ce projet sont documentées dans ce fichier.
+
+[v1.0.0]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/releases/tag/v1.0.0

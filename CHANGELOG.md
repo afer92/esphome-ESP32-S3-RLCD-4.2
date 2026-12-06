@@ -1,7 +1,5 @@
 # Changelog
 
-All notable changes to this project are documented in this file.
-
 ## [v1.0.0] - 2026-12-06
 
 #### 📝 Overview
@@ -24,3 +22,9 @@ First stable release (**v1.0.0**) of the **ESPHome** configuration for the **Wav
 * **Waveshare ESP32-S3-RLCD-4.2** board.
 * Font file placed in your ESPHome directory: `fonts/materialdesignicons-webfont.ttf`.
 * Configured Home Assistant entities: `weather.forecast_maison`, `sensor.meteo_prochain_changement`, and `input_boolean.ota_mod` (customizable in the YAML file).
+
+---
+
+All notable changes to this project are documented in this file.
+
+[v1.0.0]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/releases/tag/v1.0.0
