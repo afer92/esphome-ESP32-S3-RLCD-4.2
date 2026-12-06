@@ -1,6 +1,7 @@
 # ESP32-S3-RLCD-4.2 — ESPHome Configuration
 
-🌐 **[English](#-english)** | **[Français](#-français)**
+🌐 **[English](#-english)** | **[Français](#-français)**  
+📋 **[Changelog (EN)](CHANGELOG.md)** | **[Changelog (FR)](CHANGELOG.fr.md)** | 🤝 **[Contributing](CONTRIBUTING.md)**
 
 ![Screen](docs/screen_en.jpg)
 
