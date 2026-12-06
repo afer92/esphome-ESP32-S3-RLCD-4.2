@@ -93,3 +93,16 @@ jobs:
             git commit -m "build(web-installer): update firmware.factory.bin"
             git push
           fi
+
+      - name: Update README badges and publish firmware.factory.bin
+        if: github.ref == 'refs/heads/main'
+        run: |
+          python3 scripts/update_readme_links.py
+          cp .esphome/build/waveshare-esp32-s3-rlcd-42/.pioenvs/waveshare-esp32-s3-rlcd-42/firmware.factory.bin docs/firmware.factory.bin
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add README.md docs/firmware.factory.bin
+          if ! git diff --staged --quiet; then
+            git commit -m "build(web-installer): update firmware.factory.bin and README links"
+            git push
+          fi
