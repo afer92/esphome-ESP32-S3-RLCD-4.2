@@ -1,12 +1,13 @@
 # ESP32-S3-RLCD-4.2 — ESPHome Configuration
 
 [![GitHub Release](https://img.shields.io/github/v/release/afer92/esphome-ESP32-S3-RLCD-4.2)](https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/releases)
-[![ESPHome CI](https://img.shields.io/github/actions/workflow/status/afer92/esphome-ESP32-S3-RLCD-4.2/ci.yml?branch=main&label=ESPHome%20CI)](https://github.com/afer92/ESP32-S3-RLCD-4.2/actions/workflows/ci.yml)
+[![ESPHome CI](https://img.shields.io/github/actions/workflow/status/afer92/esphome-ESP32-S3-RLCD-4.2/ci.yml?branch=main&label=ESPHome%20CI)](https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/actions/workflows/ci.yml)
+[![Web Installer](https://img.shields.io/badge/Web%20Installer-ESP%20Web%20Tools-blue)](https://afer92.github.io/esphome-ESP32-S3-RLCD-4.2/)
 [![ESPHome](https://img.shields.io/badge/ESPHome-2026.11-grey)](https://esphome.io)
-[![License](https://img.shields.io/badge/GPL%20v3-grey)](https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/blob/main/LICENSE)
+[![License](https://img.shields.io/badge/License-GPL%20v3-grey)](https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/blob/main/LICENSE)
 
 🌐 **[English](#-english)** | **[Français](#-français)**  
-📋 **[Changelog (EN)](CHANGELOG.md)** | **[Changelog (FR)](CHANGELOG.fr.md)** | 🤝 **[Contributing](CONTRIBUTING.md)**
+🚀 **[Web Installer (Flash via Browser)](https://afer92.github.io/esphome-ESP32-S3-RLCD-4.2/)** | 📋 **[Changelog (EN)](CHANGELOG.md)** | **[Changelog (FR)](CHANGELOG.fr.md)** | 🤝 **[Contributing](CONTRIBUTING.md)**
 
 ![Screen](docs/screen_en.jpg)
 
