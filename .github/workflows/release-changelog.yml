@@ -20,7 +20,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract and update changelogs
+      - name: Extract and update changelogs and manifest.json
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           EVENT_NAME: ${{ github.event_name }}
@@ -38,13 +38,14 @@ jobs:
           fi
 
           python3 -c '
-          import os, re
+          import json, os, re
 
           server = os.environ["GITHUB_SERVER_URL"]
           repo = os.environ["GITHUB_REPOSITORY"]
           base_url = server + "/" + repo
 
           tag = os.environ["RELEASE_TAG"]
+          clean_version = tag.lstrip("v")
           date = os.environ["RELEASE_DATE"][:10]
           body = os.environ["RELEASE_BODY"]
 
@@ -92,16 +93,26 @@ jobs:
 
           upsert_changelog("CHANGELOG.md", "# Changelog\n\nAll notable changes to this project are documented in this file.", tag, f"## [{tag}] - {date}\n\n{en_content}")
           upsert_changelog("CHANGELOG.fr.md", "# Journal des modifications (Changelog)\n\nToutes les modifications notables de ce projet sont documentées dans ce fichier.", tag, f"## [{tag}] - {date}\n\n{fr_content}")
+
+          # Mise à jour automatique de la version dans docs/manifest.json pour ESP Web Tools
+          manifest_path = "docs/manifest.json"
+          if os.path.exists(manifest_path):
+              with open(manifest_path, "r", encoding="utf-8") as f:
+                  manifest = json.load(f)
+              manifest["version"] = clean_version
+              with open(manifest_path, "w", encoding="utf-8") as f:
+                  json.dump(manifest, f, indent=2)
+                  f.write("\n")
           '
 
-      - name: Commit and push updated changelogs
+      - name: Commit and push updated files
         env:
           TAG_NAME: ${{ github.event.release.tag_name || github.event.inputs.tag }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@https://github.com"
-          git add CHANGELOG.md CHANGELOG.fr.md
+          git add CHANGELOG.md CHANGELOG.fr.md docs/manifest.json
           if ! git diff --staged --quiet; then
-            git commit -m "docs(changelog): update for $TAG_NAME"
+            git commit -m "docs(release): update changelogs and manifest for $TAG_NAME"
             git push
           fi
