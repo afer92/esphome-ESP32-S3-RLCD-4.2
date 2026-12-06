@@ -5,27 +5,6 @@
 substitutions:
   name: "waveshare-esp32-s3-rlcd-42"
   friendly_name: "Waveshare ESP32-S3-RLCD-4.2"
-  # --- LOCALISATION (FRANÇAIS) ---
-  txt_title: "ESP32-S3-RLCD-4.2"
-  txt_indoor: "INTÉRIEUR"
-  txt_outdoor: "EXTÉRIEUR"
-  txt_wind_dirs: '"N", "NE", "E", "SE", "S", "SO", "O", "NO"'
-  txt_next_prefix: "Ensuite : %s"
-  txt_next_at: "Ensuite : à %s"
-  txt_hour_suffix: "h"
-  txt_disconnected: "Déconnecté"
-  fmt_time: "%H:%M"
-  fmt_date: "%d/%m/%Y"
-  # --- EXEMPLE ANGLAIS (décommenter pour basculer) ---
-  # txt_indoor: "INDOOR"
-  # txt_outdoor: "OUTDOOR"
-  # txt_wind_dirs: '"N", "NE", "E", "SE", "S", "SW", "W", "NW"'
-  # txt_next_prefix: "Next: %s"
-  # txt_next_at: "Next: at %s"
-  # txt_hour_suffix: ":00"
-  # txt_disconnected: "Disconnected"
-  # fmt_time: "%H:%M"
-  # fmt_date: "%Y-%m-%d"
   
 .variables:
   - &weather_entity "weather.forecast_maison"
