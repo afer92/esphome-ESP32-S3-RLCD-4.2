@@ -7,10 +7,11 @@ WIDTH, HEIGHT = 400, 300
 WHITE = (255, 255, 255)
 BLACK = (0, 0, 0)
 
-# Téléchargement de Roboto si non présent localement (pour le runner GitHub)
+# Téléchargement automatique des polices dans un dossier cache
 os.makedirs(".cache_fonts", exist_ok=True)
 ROBOTO_REG = ".cache_fonts/Roboto-Regular.ttf"
 ROBOTO_BOLD = ".cache_fonts/Roboto-Bold.ttf"
+MDI_FONT = ".cache_fonts/materialdesignicons-webfont.ttf"
 
 if not os.path.exists(ROBOTO_REG):
     urllib.request.urlretrieve(
@@ -21,6 +22,11 @@ if not os.path.exists(ROBOTO_BOLD):
     urllib.request.urlretrieve(
         "https://github.com",
         ROBOTO_BOLD,
+    )
+if not os.path.exists(MDI_FONT):
+    urllib.request.urlretrieve(
+        "https://github.com",
+        MDI_FONT,
     )
 
 MDI_FONT = "fonts/materialdesignicons-webfont.ttf"
