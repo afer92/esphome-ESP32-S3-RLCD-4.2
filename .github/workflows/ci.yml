@@ -74,19 +74,29 @@ jobs:
       - name: Compile Web Installer firmware (esphome compile)
         run: esphome compile esp32s3rlcd_web.yaml
 
+      - name: Collect compiled firmware binaries
+        run: |
+          mkdir -p dist
+          FACTORY_BIN=$(find .esphome/build -name "firmware.factory.bin" | head -n 1)
+          OTA_BIN=$(find .esphome/build -name "firmware.bin" | head -n 1)
+          echo "Found factory binary: $FACTORY_BIN"
+          echo "Found OTA binary: $OTA_BIN"
+          cp "$FACTORY_BIN" dist/firmware.factory.bin
+          cp "$OTA_BIN" dist/firmware.bin
+
       - name: Upload compiled firmware artifacts
         uses: actions/upload-artifact@v4
         with:
           name: waveshare-esp32-s3-rlcd-42-firmware
           path: |
-            .esphome/build/waveshare-esp32-s3-rlcd-42/.pioenvs/waveshare-esp32-s3-rlcd-42/firmware.bin
-            .esphome/build/waveshare-esp32-s3-rlcd-42/.pioenvs/waveshare-esp32-s3-rlcd-42/firmware.factory.bin
+            dist/firmware.bin
+            dist/firmware.factory.bin
           retention-days: 30
 
       - name: Publish firmware.factory.bin and update README links
         if: github.ref == 'refs/heads/main'
         run: |
-          cp .esphome/build/waveshare-esp32-s3-rlcd-42/.pioenvs/waveshare-esp32-s3-rlcd-42/firmware.factory.bin docs/firmware.factory.bin
+          cp dist/firmware.factory.bin docs/firmware.factory.bin
           if [ -f scripts/update_readme_links.py ]; then
             python3 scripts/update_readme_links.py
           fi
