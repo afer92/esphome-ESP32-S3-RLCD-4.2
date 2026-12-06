@@ -52,3 +52,12 @@ jobs:
 
       - name: Compile firmware (esphome compile)
         run: esphome compile esp32s3rlcd.yaml
+
+      - name: Upload compiled firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: waveshare-esp32-s3-rlcd-42-firmware
+          path: |
+            .esphome/build/waveshare-esp32-s3-rlcd-42/.pioenvs/waveshare-esp32-s3-rlcd-42/firmware.bin
+            .esphome/build/waveshare-esp32-s3-rlcd-42/.pioenvs/waveshare-esp32-s3-rlcd-42/firmware.factory.bin
+          retention-days: 30
