@@ -1,0 +1,36 @@
+# ==========================================
+# ESPHome & Home Assistant
+# ==========================================
+.esphome/
+secrets.yaml
+*.bin
+*.elf
+*.factory.bin
+*.ota.bin
+
+# ==========================================
+# Polices & dépendances du script d'aperçu
+# ==========================================
+.cache_fonts/
+node_modules/
+package.json
+package-lock.json
+
+# ==========================================
+# Python
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# ==========================================
+# Système & Éditeurs (macOS, Windows, VS Code)
+# ==========================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
