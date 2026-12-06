@@ -1,0 +1,40 @@
+name: ESPHome CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "esp32s3rlcd.yaml"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    paths:
+      - "esp32s3rlcd.yaml"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create dummy secrets and font for CI validation
+        run: |
+          cat << 'EOF' > secrets.yaml
+          wifi_ssid: "CI_Test_SSID"
+          wifi_password: "CI_Test_Password"
+          EOF
+          mkdir -p fonts
+          npm install --no-save @mdi/font
+          cp node_modules/@mdi/font/fonts/materialdesignicons-webfont.ttf fonts/materialdesignicons-webfont.ttf
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ESPHome
+        run: pip install esphome
+
+      - name: Validate ESPHome configuration
+        run: esphome config esp32s3rlcd.yaml
