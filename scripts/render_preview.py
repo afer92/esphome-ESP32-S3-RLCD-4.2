@@ -9,35 +9,39 @@ BLACK = (0, 0, 0)
 
 # Téléchargement automatique des polices dans un dossier cache
 os.makedirs(".cache_fonts", exist_ok=True)
-ROBOTO_REG = ".cache_fonts/Roboto-Regular.ttf"
-ROBOTO_BOLD = ".cache_fonts/Roboto-Bold.ttf"
+ROBOTO_FONT = ".cache_fonts/Roboto.ttf"
 MDI_FONT = ".cache_fonts/materialdesignicons-webfont.ttf"
 
-if not os.path.exists(ROBOTO_REG):
-    urllib.request.urlretrieve(
-        "https://github.com",
-        ROBOTO_REG,
-    )
-if not os.path.exists(ROBOTO_BOLD):
-    urllib.request.urlretrieve(
-        "https://github.com",
-        ROBOTO_BOLD,
-    )
-if not os.path.exists(MDI_FONT):
-    urllib.request.urlretrieve(
-        "https://github.com",
-        MDI_FONT,
-    )
 
-MDI_FONT = "fonts/materialdesignicons-webfont.ttf"
+def download_font(url, dest):
+    if not os.path.exists(dest) or os.path.getsize(dest) < 10000:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req) as resp, open(dest, "wb") as out:
+            out.write(resp.read())
 
-# Chargement des polices aux tailles exactes du YAML
-font_label = ImageFont.truetype(ROBOTO_REG, 16)
-font_value = ImageFont.truetype(ROBOTO_BOLD, 56)
-font_humidity = ImageFont.truetype(ROBOTO_BOLD, 42)
-font_title = ImageFont.truetype(ROBOTO_REG, 20)
-font_small = ImageFont.truetype(ROBOTO_REG, 13)
-font_medium = ImageFont.truetype(ROBOTO_BOLD, 20)
+
+download_font(
+    "https://githubusercontent.com",
+    ROBOTO_FONT,
+)
+download_font(
+    "https://githubusercontent.com",
+    MDI_FONT,
+)
+
+# Chargement des polices aux tailles et graisses exactes du YAML
+font_label = ImageFont.truetype(ROBOTO_FONT, 16)
+font_title = ImageFont.truetype(ROBOTO_FONT, 20)
+font_small = ImageFont.truetype(ROBOTO_FONT, 13)
+
+font_value = ImageFont.truetype(ROBOTO_FONT, 56)
+font_value.set_variation_by_axes([100, 700])
+
+font_humidity = ImageFont.truetype(ROBOTO_FONT, 42)
+font_humidity.set_variation_by_axes([100, 700])
+
+font_medium = ImageFont.truetype(ROBOTO_FONT, 20)
+font_medium.set_variation_by_axes([100, 700])
 
 font_mdi_weather = ImageFont.truetype(MDI_FONT, 42)
 font_mdi_weather_small = ImageFont.truetype(MDI_FONT, 28)
