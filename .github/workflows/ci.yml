@@ -12,13 +12,24 @@ on:
   workflow_dispatch:
 
 jobs:
-  validate:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Create dummy secrets and font for CI validation
+      - name: Cache ESPHome build files
+        uses: actions/cache@v4
+        with:
+          path: |
+            .esphome
+            ~/.platformio
+            ~/.espressif
+          key: ${{ runner.os }}-esphome-${{ hashFiles('esp32s3rlcd.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-esphome-
+
+      - name: Create dummy secrets and font for CI build
         run: |
           cat << 'EOF' > secrets.yaml
           wifi_ssid: "CI_Test_SSID"
@@ -34,7 +45,10 @@ jobs:
           python-version: "3.11"
 
       - name: Install ESPHome
-        run: pip install esphome
+        run: pip install --upgrade esphome
 
-      - name: Validate ESPHome configuration
+      - name: Validate configuration (esphome config)
         run: esphome config esp32s3rlcd.yaml
+
+      - name: Compile firmware (esphome compile)
+        run: esphome compile esp32s3rlcd.yaml
