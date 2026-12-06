@@ -37,19 +37,13 @@ MDI_FONT = find_font(
     fallback=ROBOTO_REG,
 )
 
-# Chargement des polices aux tailles et graisses exactes du YAML
-font_label = ImageFont.truetype(ROBOTO_FONT, 16)
-font_title = ImageFont.truetype(ROBOTO_FONT, 20)
-font_small = ImageFont.truetype(ROBOTO_FONT, 13)
-
-font_value = ImageFont.truetype(ROBOTO_FONT, 56)
-font_value.set_variation_by_axes([100, 700])
-
-font_humidity = ImageFont.truetype(ROBOTO_FONT, 42)
-font_humidity.set_variation_by_axes([100, 700])
-
-font_medium = ImageFont.truetype(ROBOTO_FONT, 20)
-font_medium.set_variation_by_axes([100, 700])
+# Chargement des polices aux tailles exactes du YAML
+font_label = ImageFont.truetype(ROBOTO_REG, 16)
+font_value = ImageFont.truetype(ROBOTO_BOLD, 56)
+font_humidity = ImageFont.truetype(ROBOTO_BOLD, 42)
+font_title = ImageFont.truetype(ROBOTO_REG, 20)
+font_small = ImageFont.truetype(ROBOTO_REG, 13)
+font_medium = ImageFont.truetype(ROBOTO_BOLD, 20)
 
 font_mdi_weather = ImageFont.truetype(MDI_FONT, 42)
 font_mdi_weather_small = ImageFont.truetype(MDI_FONT, 28)
@@ -81,7 +75,6 @@ def parse_substitutions(yaml_path="esp32s3rlcd.yaml"):
         "fmt_date": "2026-12-06",
     }
 
-    # Extraction dynamique des substitutions actives si modifiées dans le YAML
     for key in ["txt_title", "txt_indoor", "txt_outdoor"]:
         m = re.search(rf'^\s*{key}:\s*"([^"]+)"', content, re.MULTILINE)
         if m:
