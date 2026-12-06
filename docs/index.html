@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESP32-S3-RLCD-4.2 — Web Installer (ESPHome)</title>
+  <script type="module" src="https://unpkg.com"></script>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --text: #1f2328;
+      --muted: #59636e;
+      --border: #d0d7de;
+      --accent: #0969da;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 2rem 1rem;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      max-width: 720px;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 1.6rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+    }
+    .preview {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 1.5rem 0;
+    }
+    .preview img {
+      max-width: 320px;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .install-box {
+      background: #f0f6fc;
+      border: 1px solid #b6e3ff;
+      border-radius: 8px;
+      padding: 1.5rem;
+      text-align: center;
+      margin: 1.5rem 0;
+    }
+    esp-web-install-button {
+      --esp-tools-button-color: #0969da;
+      --esp-tools-button-text-color: #ffffff;
+    }
+    .cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    @media (max-width: 640px) {
+      .cols { grid-template-columns: 1fr; }
+    }
+    h2 { font-size: 1.15rem; margin-bottom: 0.5rem; }
+    ol, ul { padding-left: 1.25rem; color: var(--muted); line-height: 1.5; }
+    .footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Waveshare ESP32-S3-RLCD-4.2 — ESPHome Web Installer</h1>
+
+    <div class="preview">
+      <img src="screen.jpg" alt="Aperçu écran Français" />
+      <img src="screen_en.jpg" alt="English Screen Preview" />
+    </div>
+
+    <div class="install-box">
+      <esp-web-install-button manifest="./manifest.json">
+        <button slot="activate">Installer le firmware / Install Firmware</button>
+        <span slot="unsupported">
+          ⚠️ Votre navigateur n'est pas compatible. Utilisez <strong>Google Chrome</strong> ou <strong>Microsoft Edge</strong> sur ordinateur.<br />
+          Your browser is not supported. Please use <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> on desktop.
+        </span>
+        <span slot="not-allowed">
+          ⚠️ L'installation nécessite une connexion HTTPS. / Installation requires HTTPS.
+        </span>
+      </esp-web-install-button>
+    </div>
+
+    <div class="cols">
+      <div>
+        <h2>🇫🇷 Instructions (Français)</h2>
+        <ol>
+          <li>Branchez la carte <strong>Waveshare ESP32-S3-RLCD-4.2</strong> en USB-C à votre ordinateur.</li>
+          <li>Cliquez sur <strong>Installer le firmware</strong> ci-dessus et sélectionnez le port série USB JTAG/serial.</li>
+          <li>Si la carte n'est pas détectée, maintenez le bouton <strong>Boot (GPIO0)</strong>, appuyez sur <strong>Reset</strong>, puis relâchez <strong>Boot</strong>.</li>
+          <li>Une fois le flash terminé, configurez votre réseau Wi-Fi directement depuis la fenêtre proposée, puis adoptez l'appareil dans <strong>Home Assistant</strong>.</li>
+        </ol>
+      </div>
+
+      <div>
+        <h2>🇬🇧 Instructions (English)</h2>
+        <ol>
+          <li>Connect your <strong>Waveshare ESP32-S3-RLCD-4.2</strong> board via USB-C to your computer.</li>
+          <li>Click <strong>Install Firmware</strong> above and select the USB JTAG/serial port.</li>
+          <li>If not detected, hold the <strong>Boot (GPIO0)</strong> button, press <strong>Reset</strong>, then release <strong>Boot</strong>.</li>
+          <li>Once flashed, enter your Wi-Fi credentials in the setup dialog, then adopt the device in <strong>Home Assistant</strong>.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="footer">
+      <a href="https://github.com">GitHub Repository</a> •
+      <a href="https://github.com">Documentation</a>
+    </div>
+  </div>
+</body>
+</html>
