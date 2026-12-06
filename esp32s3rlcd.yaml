@@ -5,6 +5,7 @@
 substitutions:
   name: "waveshare-esp32-s3-rlcd-42"
   friendly_name: "Waveshare ESP32-S3-RLCD-4.2"
+  txt_title: "ESP32-S3-RLCD-4.2"
   
 .variables:
   - &weather_entity "weather.forecast_maison"
