@@ -11,6 +11,12 @@ on:
     paths:
       - "esp32s3rlcd.yaml"
   workflow_dispatch:
+    inputs:
+      skip_compile:
+        description: "Ignorer la compilation complète (validation rapide uniquement)"
+        type: boolean
+        required: false
+        default: true
 
 permissions:
   contents: write
@@ -68,42 +74,50 @@ jobs:
           pip install --upgrade esphome
           esphome version
 
-      - name: Validate main configuration (esphome config)
-        run: esphome config esp32s3rlcd.yaml
+      - name: Validate main and web configurations (esphome config)
+        run: |
+          esphome config esp32s3rlcd.yaml
+          esphome config esp32s3rlcd_web.yaml
 
       - name: Compile Web Installer firmware (esphome compile)
+        if: ${{ !inputs.skip_compile }}
         run: esphome compile esp32s3rlcd_web.yaml
 
       - name: Collect compiled firmware binaries
+        if: ${{ !inputs.skip_compile }}
         run: |
           mkdir -p dist
           FACTORY_BIN=$(find .esphome/build -name "firmware.factory.bin" | head -n 1)
-          OTA_BIN=$(find .esphome/build -name "firmware.bin" | head -n 1)
+          OTA_BIN=$(find .esphome/build -name "firmware.ota.bin" -o -name "waveshare-esp32-s3-rlcd-42.bin" | head -n 1)
           echo "Found factory binary: $FACTORY_BIN"
           echo "Found OTA binary: $OTA_BIN"
           cp "$FACTORY_BIN" dist/firmware.factory.bin
-          cp "$OTA_BIN" dist/firmware.bin
+          if [ -n "$OTA_BIN" ]; then
+            cp "$OTA_BIN" dist/firmware.ota.bin
+          fi
 
       - name: Upload compiled firmware artifacts
+        if: ${{ !inputs.skip_compile }}
         uses: actions/upload-artifact@v4
         with:
           name: waveshare-esp32-s3-rlcd-42-firmware
-          path: |
-            dist/firmware.bin
-            dist/firmware.factory.bin
+          path: dist/*.bin
           retention-days: 30
 
       - name: Publish firmware.factory.bin and update README links
         if: github.ref == 'refs/heads/main'
         run: |
-          cp dist/firmware.factory.bin docs/firmware.factory.bin
+          if [ -f dist/firmware.factory.bin ]; then
+            cp dist/firmware.factory.bin docs/firmware.factory.bin
+            git add docs/firmware.factory.bin
+          fi
           if [ -f scripts/update_readme_links.py ]; then
             python3 scripts/update_readme_links.py
+            git add README.md
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@https://github.com"
-          git add README.md docs/firmware.factory.bin
           if ! git diff --staged --quiet; then
-            git commit -m "build(web-installer): update firmware.factory.bin and README links"
+            git commit -m "build(web-installer): update firmware and README links"
             git push
           fi
