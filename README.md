@@ -16,7 +16,7 @@ This setup turns the board into a low-power indoor/outdoor weather station and a
 
 * **4.2" Reflective LCD (`st7305`)**: Uses the native ESPHome `st7305` display driver (ESPHome **2026.11.0+**).
 * **Indoor Climate**: Reads local temperature and humidity via the onboard **SHTC3** I2C sensor.
-* **Outdoor Weather**: Fetches outdoor temperature, humidity, wind speed/direction, and weather condition icons directly from a Home Assistant `weather` entity, plus the next upcoming weather change (`Ensuite : à xh`).
+* **Outdoor Weather**: Fetches outdoor temperature, humidity, wind speed/direction, and weather condition icons directly from a Home Assistant `weather` entity, plus the next upcoming weather change (`Next: at x:00`).
 * **Network & Status Header/Footer**: Displays Wi-Fi connection status (RSSI), active/muted microphone indicator, connected SSID, IP address, and RTC-backed date/time (`pcf85063`).
 * **Battery Monitoring & Deep Sleep**: Tracks battery voltage and percentage with a dynamic progress bar, plus configurable deep sleep cycles controlled from Home Assistant.
 * **Home Assistant Voice Assistant**: Supports onboard wake word detection (`micro_wake_word` with *"Okay Nabu"*), ES8311 DAC audio playback, ES7210 ADC microphone input, and hardware buttons.
@@ -37,7 +37,9 @@ Before compiling and flashing `esp32s3rlcd.yaml`, update the following parameter
    wifi_password: "Your_WiFi_Password"
    ```
 
-2. **Static IP Address** — Update or remove the `manual_ip` section under `wifi:` (add `dns1:` if domain resolution is needed):
+2. **Language / Localization** — The display defaults to French. Uncomment the English block under `substitutions:` at the top of `esp32s3rlcd.yaml` to switch the UI to English.
+
+3. **Static IP Address** — Update or remove the `manual_ip` section under `wifi:` (add `dns1:` if domain resolution is needed):
    ```yaml
    wifi:
      manual_ip:
@@ -47,20 +49,20 @@ Before compiling and flashing `esp32s3rlcd.yaml`, update the following parameter
        dns1: 192.168.0.254
    ```
 
-3. **Home Assistant Local URL (Required for TTS Audio)** — In Home Assistant, go to **Settings → System → Network** and set your local IP address under **Local Network** (e.g., `http://0.xxx`). Without this, Home Assistant may send an external URL that the ESP32 cannot reach locally.
+4. **Home Assistant Local URL (Required for TTS Audio)** — In Home Assistant, go to **Settings → System → Network** and set your local IP address under **Local Network** (e.g., `http://0.xxx`). Without this, Home Assistant may send an external URL that the ESP32 cannot reach locally.
 
-4. **Home Assistant Entities**:
+5. **Home Assistant Entities**:
    * **Weather Entity**: Update `.variables` at the top of the file:
      ```yaml
      .variables:
-       - &weather_entity "weather.city"
+       - &weather_entity "weather.forecast_maison"
      ```
    * **OTA Mode Helper**: Create an `input_boolean` in Home Assistant to block deep sleep during updates, and set its ID under `binary_sensor:`:
      ```yaml
      - platform: homeassistant
        name: "OTA Mode"
        id: ota_mode
-       entity_id: input_boolean.ota_mode
+       entity_id: input_boolean.ota_mod
      ```
 
 ### 🔘 Hardware Controls
@@ -76,9 +78,9 @@ Before compiling and flashing `esp32s3rlcd.yaml`, update the following parameter
 * Turn off **Prevent Sleep** in Home Assistant to enable battery-saving deep sleep cycles (duration configurable via the **Sleep Duration** entity in hours).
 * Enabling **OTA Mode** in Home Assistant automatically prevents deep sleep on boot for reliable wireless updates.
 
-### 🌦️ Home Assistant Sensor for "Ensuite : à xh" (`sensor.meteo_prochain_changement`)
+### 🌦️ Home Assistant Sensor for Next Weather Change (`sensor.meteo_prochain_changement`)
 
-To display the time and weather icon for the next upcoming weather change in the **Outdoor** column, add this `template:` sensor to your Home Assistant `configuration.yaml` (replace `weather.forecast_home` with your own weather entity):
+To display the time and weather icon for the next upcoming weather change in the **Outdoor** column, add this `template:` sensor to your Home Assistant `configuration.yaml` (replace `weather.forecast_maison` with your own weather entity):
 
 ```yaml
 template:
@@ -86,13 +88,13 @@ template:
       - trigger: time_pattern
         minutes: "/15"
       - trigger: state
-        entity_id: weather.forecast_home
+        entity_id: weather.forecast_maison
       - trigger: homeassistant
         event: start
     action:
       - action: weather.get_forecasts
         target:
-          entity_id: weather.forecast_home
+          entity_id: weather.forecast_maison
         data:
           type: hourly
         response_variable: hourly_forecast
@@ -101,8 +103,8 @@ template:
         unique_id: meteo_prochain_changement
         icon: mdi:weather-partly-cloudy
         state: >
-          {% set current = states('weather.forecast_home') %}
-          {% set forecasts = hourly_forecast['weather.forecast_home'].forecast %}
+          {% set current = states('weather.forecast_maison') %}
+          {% set forecasts = hourly_forecast['weather.forecast_maison'].forecast %}
           {% set ns = namespace(found=false, result='Stable 24h') %}
           {% for item in forecasts[:24] %}
             {% if not ns.found and as_datetime(item.datetime) > now() and item.condition != current %}
@@ -114,7 +116,7 @@ template:
           {{ ns.result }}
 ```
 
-> **How it works**: Every 15 minutes (or whenever the weather entity updates), Home Assistant scans the next 24 hourly forecasts and outputs the first hour where the weather condition changes (e.g., `15h rainy`), which the ESP32 automatically renders as **`Ensuite : à 15h`** alongside the matching weather icon.
+> **How it works**: Every 15 minutes (or whenever the weather entity updates), Home Assistant scans the next 24 hourly forecasts and outputs the first hour where the weather condition changes (e.g., `15h rainy`), which the ESP32 automatically renders as **`Next: at 15:00`** (or **`Ensuite : à 15h`**) alongside the matching weather icon.
 
 ---
 
@@ -130,10 +132,10 @@ Ce projet transforme la carte en station météo intérieure/extérieure basse c
 
 * **Écran LCD Réflectif 4,2" (`st7305`)** : Utilise le pilote natif `st7305` d'ESPHome (**2026.11.0+**).
 * **Climat intérieur** : Mesure la température et l'humidité locales via le capteur I2C intégré **SHTC3**.
-* **Météo extérieure** : Récupère la température, l'humidité et les icônes météo depuis une entité `weather` de Home Assistant.
-* **En-tête et pied de page complets** : Affiche l'état du Wi-Fi, l'icône micro muet, le SSID connecté, l'adresse IP, ainsi que l'heure et la date sauvegardées sur l'horloge RTC (`pcf85063`).
-* **Suivi batterie & Deep Sleep** : Affiche la tension et le pourcentage de batterie avec barre de progression, et gère des cycles de veille profonde configurables depuis Home Assistant.
-* **Assistant Vocal Home Assistant** : Détection du mot-clé *"Hey Jarvis"* (`micro_wake_word`), sortie audio via DAC ES8311, microphone via ADC ES7210 et boutons physiques.
+* **Météo extérieure** : Récupère la température, l'humidité, la vitesse/direction du vent et les icônes météo depuis une entité `weather` de Home Assistant, ainsi que le prochain changement de temps (`Ensuite : à xh`).
+* **En-tête et pied de page complets** : Affiche l'état du Wi-Fi (RSSI), l'indicateur micro actif/muet, le SSID connecté, l'adresse IP, ainsi que l'heure et la date sauvegardées sur l'horloge RTC (`pcf85063`).
+* **Suivi batterie & Deep Sleep** : Affiche la tension et le pourcentage de batterie avec barre de progression dynamique, et gère des cycles de veille profonde configurables depuis Home Assistant.
+* **Assistant Vocal Home Assistant** : Détection locale du mot-clé *"Okay Nabu"* (`micro_wake_word`), sortie audio via DAC ES8311, microphone via ADC ES7210 et boutons physiques.
 
 ### 📋 Prérequis
 
@@ -151,7 +153,9 @@ Avant de compiler et flasher `esp32s3rlcd.yaml`, adaptez les éléments suivants
    wifi_password: "Votre_Mot_De_Passe_WiFi"
    ```
 
-2. **Adresse IP statique** — Modifiez ou supprimez le bloc `manual_ip` sous `wifi:` selon votre réseau local :
+2. **Langue de l'affichage** — L'interface est configurée en français par défaut. Décommentez le bloc anglais sous `substitutions:` en haut de `esp32s3rlcd.yaml` pour basculer l'affichage en anglais.
+
+3. **Adresse IP statique** — Modifiez ou supprimez le bloc `manual_ip` sous `wifi:` selon votre réseau local :
    ```yaml
    wifi:
      manual_ip:
@@ -161,7 +165,9 @@ Avant de compiler et flasher `esp32s3rlcd.yaml`, adaptez les éléments suivants
        dns1: 192.168.0.254
    ```
 
-3. **Entités Home Assistant** :
+4. **URL locale Home Assistant (Requise pour l'audio TTS)** — Dans Home Assistant, allez dans **Paramètres → Système → Réseau** et renseignez votre adresse IP locale sous **Réseau local** (ex. `http://0.xxx`). Sans cela, Home Assistant risque d'envoyer une URL externe inaccessible localement par l'ESP32.
+
+5. **Entités Home Assistant** :
    * **Entité météo** : Modifiez l'ancre `.variables` en haut du fichier :
      ```yaml
      .variables:
@@ -172,7 +178,7 @@ Avant de compiler et flasher `esp32s3rlcd.yaml`, adaptez les éléments suivants
      - platform: homeassistant
        name: "OTA Mode"
        id: ota_mode
-       entity_id: input_boolean.ota_mode
+       entity_id: input_boolean.ota_mod
      ```
 
 ### 🔘 Boutons physiques
@@ -188,23 +194,23 @@ Avant de compiler et flasher `esp32s3rlcd.yaml`, adaptez les éléments suivants
 * Désactivez **Prevent Sleep** dans Home Assistant pour activer les cycles de veille profonde sur batterie (durée réglable en heures via l'entité **Sleep Duration**).
 * L'activation de **OTA Mode** dans Home Assistant empêche automatiquement la mise en veille au démarrage afin de faciliter les mises à jour sans fil.
 
----
-
 ### 🌦️ Capteur Home Assistant pour « Ensuite : à xh » (`sensor.meteo_prochain_changement`)
 
-Pour afficher l'heure et l'icône du prochain changement de météo dans la colonne **Extérieur**, ajoutez ce capteur `template:` dans le fichier `configuration.yaml` de Home Assistant (en remplaçant `weather.forecast_home` par votre entité météo) :
+Pour afficher l'heure et l'icône du prochain changement de météo dans la colonne **Extérieur**, ajoutez ce capteur `template:` dans le fichier `configuration.yaml` de Home Assistant (en remplaçant `weather.forecast_maison` par votre entité météo) :
 
 ```yaml
 template:
   - trigger:
       - trigger: time_pattern
         minutes: "/15"
+      - trigger: state
+        entity_id: weather.forecast_maison
       - trigger: homeassistant
         event: start
     action:
       - action: weather.get_forecasts
         target:
-          entity_id: weather.forecast_home
+          entity_id: weather.forecast_maison
         data:
           type: hourly
         response_variable: hourly_forecast
@@ -213,10 +219,10 @@ template:
         unique_id: meteo_prochain_changement
         icon: mdi:weather-partly-cloudy
         state: >
-          {% set current = states('weather.forecast_home') %}
-          {% set forecasts = hourly_forecast['weather.forecast_home'].forecast %}
-          {% set ns = namespace(found=false, result='--') %}
-          {% for item in forecasts %}
+          {% set current = states('weather.forecast_maison') %}
+          {% set forecasts = hourly_forecast['weather.forecast_maison'].forecast %}
+          {% set ns = namespace(found=false, result='Stable 24h') %}
+          {% for item in forecasts[:24] %}
             {% if not ns.found and as_datetime(item.datetime) > now() and item.condition != current %}
               {% set hour = as_local(as_datetime(item.datetime)).strftime('%Hh') %}
               {% set ns.result = hour ~ ' ' ~ item.condition %}
@@ -226,8 +232,9 @@ template:
           {{ ns.result }}
 ```
 
-> **Fonctionnement** : Toutes les 15 minutes, Home Assistant parcourt les prévisions horaires à venir et renvoie la première heure où le temps change (ex. `15h rainy`), que l'ESP32 convertit automatiquement en **`Ensuite : à 15h`** accompagné de l'icône correspondante.
+> **Fonctionnement** : Toutes les 15 minutes (ou à chaque mise à jour de l'entité météo), Home Assistant parcourt les 24 prochaines prévisions horaires et renvoie la première heure où le temps change (ex. `15h rainy`), que l'ESP32 convertit automatiquement en **`Ensuite : à 15h`** accompagné de l'icône correspondante.
 
+---
 
 ## 📄 License / Licence
 
