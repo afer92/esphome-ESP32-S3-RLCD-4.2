@@ -109,7 +109,7 @@ jobs:
         run: |
           if [ -f dist/firmware.factory.bin ]; then
             cp dist/firmware.factory.bin docs/firmware.factory.bin
-            git add docs/firmware.factory.bin
+            git add -f docs/firmware.factory.bin
           fi
           if [ -f scripts/update_readme_links.py ]; then
             python3 scripts/update_readme_links.py
