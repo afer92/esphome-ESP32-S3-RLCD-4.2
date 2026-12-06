@@ -32,6 +32,7 @@ ROBOTO_BOLD = find_font(
 MDI_FONT = find_font(
     [
         "fonts/materialdesignicons-webfont.ttf",
+        "node_modules/@mdi/font/fonts/materialdesignicons-webfont.ttf",
         "/usr/share/fonts/**/materialdesignicons-webfont.ttf",
     ],
     fallback=ROBOTO_REG,
