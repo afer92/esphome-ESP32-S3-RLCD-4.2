@@ -1,0 +1,73 @@
+name: Update Changelogs on Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  update-changelogs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract and update CHANGELOG.md and CHANGELOG.fr.md
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_DATE: ${{ github.event.release.published_at }}
+          RELEASE_BODY: ${{ github.event.release.body }}
+        run: |
+          python3 - << 'EOF'
+          import os
+          import re
+
+          tag = os.environ["RELEASE_TAG"]
+          date = os.environ["RELEASE_DATE"][:10]
+          body = os.environ["RELEASE_BODY"]
+
+          # Découpage basé sur les en-têtes ## 🇫🇷 Français et ## 🇬🇧 English
+          fr_match = re.search(r'## 🇫🇷 Français\s*(.*?)(?=\n---|\n## 🇬🇧 English|\Z)', body, re.DOTALL)
+          en_match = re.search(r'## 🇬🇧 English\s*(.*?)(?=\n---|\n## 🇫🇷 Français|\Z)', body, re.DOTALL)
+
+          fr_content = fr_match.group(1).strip() if fr_match else body.strip()
+          en_content = en_match.group(1).strip() if en_match else body.strip()
+
+          # Rétrogradation des titres de niveau ### en #### pour respecter la hiérarchie du Changelog
+          fr_content = re.sub(r'^### ', '#### ', fr_content, flags=re.MULTILINE)
+          en_content = re.sub(r'^### ', '#### ', en_content, flags=re.MULTILINE)
+
+          def prepend_changelog(filename, header, entry):
+              if os.path.exists(filename):
+                  with open(filename, "r", encoding="utf-8") as f:
+                      existing = f.read()
+                  # Insère la nouvelle version juste après l'en-tête principal
+                  parts = existing.split("\n\n", 1)
+                  if len(parts) == 2 and parts[0].startswith("# "):
+                      updated = f"{parts[0]}\n\n{entry}\n\n---\n\n{parts[1]}"
+                  else:
+                      updated = f"{header}\n\n{entry}\n\n---\n\n{existing}"
+              else:
+                  updated = f"{header}\n\n{entry}\n"
+
+              with open(filename, "w", encoding="utf-8") as f:
+                  f.write(updated)
+
+          en_entry = f"## [{tag}] - {date}\n\n{en_content}"
+          fr_entry = f"## [{tag}] - {date}\n\n{fr_content}"
+
+          prepend_changelog("CHANGELOG.md", "# Changelog\n\nAll notable changes to this project are documented in this file.", en_entry)
+          prepend_changelog("CHANGELOG.fr.md", "# Journal des modifications (Changelog)\n\nToutes les modifications notables de ce projet sont documentées dans ce fichier.", fr_entry)
+          EOF
+
+      - name: Commit and push updated changelogs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add CHANGELOG.md CHANGELOG.fr.md
+          if ! git diff --staged --quiet; then
+            git commit -m "docs(changelog): update for ${{ github.event.release.tag_name }}"
+            git push
+          fi
