@@ -1,32 +1,40 @@
+import glob
 import os
 import re
-import urllib.request
 from PIL import Image, ImageDraw, ImageFont
 
 WIDTH, HEIGHT = 400, 300
 WHITE = (255, 255, 255)
 BLACK = (0, 0, 0)
 
-# Téléchargement automatique des polices dans un dossier cache
-os.makedirs(".cache_fonts", exist_ok=True)
-ROBOTO_FONT = ".cache_fonts/Roboto.ttf"
-MDI_FONT = ".cache_fonts/materialdesignicons-webfont.ttf"
+
+def find_font(candidates, fallback="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
+    for pattern in candidates:
+        matches = glob.glob(pattern, recursive=True)
+        if matches:
+            return matches[0]
+    return fallback
 
 
-def download_font(url, dest):
-    if not os.path.exists(dest) or os.path.getsize(dest) < 10000:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req) as resp, open(dest, "wb") as out:
-            out.write(resp.read())
-
-
-download_font(
-    "https://githubusercontent.com",
-    ROBOTO_FONT,
+ROBOTO_REG = find_font([
+    "fonts/Roboto-Regular.ttf",
+    "/usr/share/fonts/**/Roboto-Regular.ttf",
+    "/usr/share/fonts/**/LiberationSans-Regular.ttf",
+])
+ROBOTO_BOLD = find_font(
+    [
+        "fonts/Roboto-Bold.ttf",
+        "/usr/share/fonts/**/Roboto-Bold.ttf",
+        "/usr/share/fonts/**/LiberationSans-Bold.ttf",
+    ],
+    fallback="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
 )
-download_font(
-    "https://githubusercontent.com",
-    MDI_FONT,
+MDI_FONT = find_font(
+    [
+        "fonts/materialdesignicons-webfont.ttf",
+        "/usr/share/fonts/**/materialdesignicons-webfont.ttf",
+    ],
+    fallback=ROBOTO_REG,
 )
 
 # Chargement des polices aux tailles et graisses exactes du YAML
