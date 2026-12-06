@@ -14,6 +14,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/esphome/esphome:latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -23,11 +25,11 @@ jobs:
         with:
           path: |
             .esphome
-            ~/.platformio
-            ~/.espressif
-          key: ${{ runner.os }}-esphome-${{ hashFiles('esp32s3rlcd.yaml') }}
+            /root/.platformio
+            /root/.espressif
+          key: esphome-2026-11-${{ hashFiles('esp32s3rlcd.yaml') }}
           restore-keys: |
-            ${{ runner.os }}-esphome-
+            esphome-2026-11-
 
       - name: Create dummy secrets and font for CI build
         run: |
@@ -36,19 +38,12 @@ jobs:
           wifi_password: "CI_Test_Password"
           EOF
           mkdir -p fonts
-          npm install --no-save @mdi/font
-          cp node_modules/@mdi/font/fonts/materialdesignicons-webfont.ttf fonts/materialdesignicons-webfont.ttf
+          curl -fsSL "https://githubusercontent.com" -o fonts/materialdesignicons-webfont.ttf
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install ESPHome
-        run: pip install --upgrade esphome
-
-      - name: Validate configuration (esphome config)
-        run: esphome config esp32s3rlcd.yaml
+      - name: Check ESPHome version & validate configuration
+        run: |
+          esphome version
+          esphome config esp32s3rlcd.yaml
 
       - name: Compile firmware (esphome compile)
         run: esphome compile esp32s3rlcd.yaml
