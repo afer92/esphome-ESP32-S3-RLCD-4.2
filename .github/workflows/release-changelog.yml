@@ -40,6 +40,10 @@ jobs:
           python3 -c '
           import os, re
 
+          server = os.environ["GITHUB_SERVER_URL"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          base_url = server + "/" + repo
+
           tag = os.environ["RELEASE_TAG"]
           date = os.environ["RELEASE_DATE"][:10]
           body = os.environ["RELEASE_BODY"]
@@ -57,16 +61,32 @@ jobs:
               if os.path.exists(filename):
                   with open(filename, "r", encoding="utf-8") as f:
                       existing = f.read()
+
+                  existing = re.sub(r"\n*\[[^\]]+\]: [^\n]+", "", existing).strip()
                   pattern = rf"## \[{re.escape(tag)}\].*?(?=\n---\n\n## \[|\n## \[|\Z)"
                   existing = re.sub(pattern, "", existing, flags=re.DOTALL).strip()
                   existing = re.sub(r"\n---\s*$", "", existing).strip()
+
                   parts = existing.split("\n\n", 1)
                   if len(parts) == 2 and parts[0].startswith("# "):
-                      updated = f"{parts[0]}\n\n{entry}\n\n---\n\n{parts[1]}\n"
+                      updated = f"{parts[0]}\n\n{entry}\n\n---\n\n{parts[1]}"
                   else:
-                      updated = f"{header}\n\n{entry}\n"
+                      updated = f"{header}\n\n{entry}"
               else:
-                  updated = f"{header}\n\n{entry}\n"
+                  updated = f"{header}\n\n{entry}"
+
+              tags = re.findall(r"^## \[([^\]]+)\]", updated, flags=re.MULTILINE)
+              links = []
+              for i, t in enumerate(tags):
+                  if i < len(tags) - 1:
+                      prev_t = tags[i + 1]
+                      links.append("[" + t + "]: " + base_url + "/compare/" + prev_t + "..." + t)
+                  else:
+                      links.append("[" + t + "]: " + base_url + "/releases/tag/" + t)
+
+              if links:
+                  updated = updated.strip() + "\n\n" + "\n".join(links) + "\n"
+
               with open(filename, "w", encoding="utf-8") as f:
                   f.write(updated)
 
