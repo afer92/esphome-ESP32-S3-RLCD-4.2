@@ -6,8 +6,8 @@ secrets.yaml
 *.bin
 *.elf
 *.factory.bin
-!docs/firmware.factory.bin
 *.ota.bin
+!docs/firmware.factory.bin
 
 # ==========================================
 # Polices & dépendances du script d'aperçu
