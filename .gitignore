@@ -6,6 +6,7 @@ secrets.yaml
 *.bin
 *.elf
 *.factory.bin
+!docs/firmware.factory.bin
 *.ota.bin
 
 # ==========================================
