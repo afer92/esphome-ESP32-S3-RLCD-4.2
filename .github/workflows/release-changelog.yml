@@ -60,41 +60,87 @@ jobs:
           fr_content = re.sub(r"^### ", "#### ", fr_content, flags=re.MULTILINE)
           en_content = re.sub(r"^### ", "#### ", en_content, flags=re.MULTILINE)
 
-          def upsert_changelog(filename, header, tag, entry):
+          def version_key(t):
+              nums = [int(x) for x in re.findall(r"\d+", t)]
+              return tuple(nums) if nums else (0,)
+
+          def upsert_changelog(filename, header, unreleased_title, tag, entry):
+              entries = {}
+              unreleased_section = f"## [{unreleased_title}]"
+
               if os.path.exists(filename):
                   with open(filename, "r", encoding="utf-8") as f:
                       existing = f.read()
 
+                  # Nettoyer les liens en pied de page
                   existing = re.sub(r"\n*\[[^\]]+\]: [^\n]+", "", existing).strip()
-                  pattern = rf"## \[{re.escape(tag)}\].*?(?=\n---\n\n## \[|\n## \[|\Z)"
-                  existing = re.sub(pattern, "", existing, flags=re.DOTALL).strip()
-                  existing = re.sub(r"\n---\s*$", "", existing).strip()
 
-                  parts = existing.split("\n\n", 1)
-                  if len(parts) == 2 and parts[0].startswith("# "):
-                      updated = f"{parts[0]}\n\n{entry}\n\n---\n\n{parts[1]}"
-                  else:
-                      updated = f"{header}\n\n{entry}"
-              else:
-                  updated = f"{header}\n\n{entry}"
+                  # Préserver la section [Unreleased] existante avec son éventuel contenu manuel
+                  unrel_match = re.search(
+                      rf"(## \[{re.escape(unreleased_title)}\].*?)(?=\n---\n+## \[|\n## \[|\Z)",
+                      existing,
+                      flags=re.DOTALL
+                  )
+                  if unrel_match:
+                      unreleased_section = re.sub(r"\n---\s*$", "", unrel_match.group(1)).strip()
 
-              tags = re.findall(r"^## \[([^\]]+)\]", updated, flags=re.MULTILINE)
+                  # Extraire toutes les sections de versions existantes (hors Unreleased)
+                  sections = re.findall(
+                      rf"(## \[(?!{re.escape(unreleased_title)}\])([^\]]+)\].*?)(?=\n---\n+## \[|\n## \[|\Z)",
+                      existing,
+                      flags=re.DOTALL
+                  )
+                  for full_sec, sec_tag in sections:
+                      clean_sec = re.sub(r"\n---\s*$", "", full_sec).strip()
+                      entries[sec_tag] = clean_sec
+
+              # Ajouter ou mettre à jour la release courante
+              entries[tag] = entry.strip()
+
+              # Trier les tags par ordre décroissant (version la plus récente en premier)
+              sorted_tags = sorted(entries.keys(), key=version_key, reverse=True)
+
+              # Reconstruire le corps avec [Unreleased] (et son contenu manuel) systématiquement en haut
+              body_blocks = [unreleased_section]
+              for t in sorted_tags:
+                  body_blocks.append(entries[t])
+
+              updated = f"{header}\n\n" + "\n\n---\n\n".join(body_blocks)
+
+              # Générer les liens ordonnés en pied de page
               links = []
-              for i, t in enumerate(tags):
-                  if i < len(tags) - 1:
-                      prev_t = tags[i + 1]
-                      links.append("[" + t + "]: " + base_url + "/compare/" + prev_t + "..." + t)
-                  else:
-                      links.append("[" + t + "]: " + base_url + "/releases/tag/" + t)
+              if sorted_tags:
+                  latest_t = sorted_tags[0]
+                  links.append(f"[{unreleased_title}]: {base_url}/compare/{latest_t}...HEAD")
+              else:
+                  links.append(f"[{unreleased_title}]: {base_url}/commits/HEAD")
 
-              if links:
-                  updated = updated.strip() + "\n\n" + "\n".join(links) + "\n"
+              for i, t in enumerate(sorted_tags):
+                  if i < len(sorted_tags) - 1:
+                      prev_t = sorted_tags[i + 1]
+                      links.append(f"[{t}]: {base_url}/compare/{prev_t}...{t}")
+                  else:
+                      links.append(f"[{t}]: {base_url}/releases/tag/{t}")
+
+              updated = updated.strip() + "\n\n" + "\n".join(links) + "\n"
 
               with open(filename, "w", encoding="utf-8") as f:
                   f.write(updated)
 
-          upsert_changelog("CHANGELOG.md", "# Changelog\n\nAll notable changes to this project are documented in this file.", tag, f"## [{tag}] - {date}\n\n{en_content}")
-          upsert_changelog("CHANGELOG.fr.md", "# Journal des modifications (Changelog)\n\nToutes les modifications notables de ce projet sont documentées dans ce fichier.", tag, f"## [{tag}] - {date}\n\n{fr_content}")
+          upsert_changelog(
+              "CHANGELOG.md",
+              "# Changelog\n\nAll notable changes to this project are documented in this file.",
+              "Unreleased",
+              tag,
+              f"## [{tag}] - {date}\n\n{en_content}"
+          )
+          upsert_changelog(
+              "CHANGELOG.fr.md",
+              "# Journal des modifications (Changelog)\n\nToutes les modifications notables de ce projet sont documentées dans ce fichier.",
+              "Unreleased",
+              tag,
+              f"## [{tag}] - {date}\n\n{fr_content}"
+          )
 
           # Mise à jour automatique de la version dans docs/manifest.json pour ESP Web Tools
           manifest_path = "docs/manifest.json"
@@ -112,7 +158,7 @@ jobs:
           TAG_NAME: ${{ github.event.release.tag_name || github.event.inputs.tag }}
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add CHANGELOG.md CHANGELOG.fr.md docs/manifest.json
           if ! git diff --staged --quiet; then
             git commit -m "docs(release): update changelogs and manifest for $TAG_NAME"
