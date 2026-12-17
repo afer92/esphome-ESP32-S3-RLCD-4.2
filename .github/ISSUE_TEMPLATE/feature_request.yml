@@ -1,0 +1,24 @@
+name: ✨ Feature Request / Demande d'amélioration
+description: Suggest a new feature or UI improvement / Proposer une nouvelle fonctionnalité ou une amélioration de l'interface
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        🇬🇧 Have an idea to improve the Waveshare ESP32-S3-RLCD-4.2 firmware? Share it below!  
+        🇫🇷 Une idée pour améliorer le firmware Waveshare ESP32-S3-RLCD-4.2 ? Partagez-la ci-dessous !
+
+  - type: textarea
+    id: feature_description
+    attributes:
+      label: Feature Description (Description de la fonctionnalité)
+      description: Clearly describe the feature or improvement / Décrivez clairement la fonctionnalité ou l'amélioration souhaitée.
+    validations:
+      required: true
+
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Use Case & Power Impact (Cas d'usage & Impact énergétique)
+      description: Explain how it helps and whether it targets battery or USB-powered usage / Expliquez son utilité et si elle vise un usage sur batterie ou secteur.
