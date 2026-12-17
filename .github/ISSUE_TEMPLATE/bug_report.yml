@@ -1,0 +1,44 @@
+name: 🐛 Bug Report / Signaler un bug
+description: Report a firmware, display, audio, or power issue / Signaler un problème de firmware, d'affichage, d'audio ou d'alimentation
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        🇬🇧 Please fill in the details below to help us reproduce the issue.  
+        🇫🇷 Merci de renseigner les informations ci-dessous pour nous aider à reproduire le problème.
+
+  - type: input
+    id: version
+    attributes:
+      label: Firmware / ESPHome Version (Version du firmware / d'ESPHome)
+      description: e.g. v1.1.1 / ESPHome 2026.11.0
+      placeholder: "v1.1.1 / ESPHome 2026.11.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install_method
+    attributes:
+      label: Installation Method (Méthode d'installation)
+      options:
+        - Web Installer (ESP Web Tools)
+        - Local ESPHome CLI / Home Assistant Add-on
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Problem Description (Description du problème)
+      description: Describe what happened and what you expected / Décrivez ce qui s'est passé et le comportement attendu.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: ESPHome Logs / YAML Changes (Journaux ESPHome / Modifications YAML)
+      description: Paste relevant serial/wireless logs or custom YAML snippets / Collez les logs pertinents ou vos extraits YAML modifiés.
+      render: shell
