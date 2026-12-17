@@ -1,5 +1,18 @@
 # Changelog
 
+## [v1.1.1] - 2026-12-17
+
+#### ✨ What's New & Power Optimizations
+* **Automatic Light Sleep Mode**: Enabled ESP-IDF dynamic power management (`CONFIG_PM_ENABLE`, `Tickless Idle`), capped CPU frequency at 80 MHz, and enabled Wi-Fi `power_save_mode: LIGHT` to maximize battery life while keeping the volatile RLCD screen continuously powered.
+* **Low-Battery Protection (< 20%)**: Displays a 5-second bilingual warning screen when battery drops below 20%, followed by an automatic **infinite deep sleep** state to prevent over-discharge (manual wake-up via the `KEY` button / GPIO18).
+
+#### 🔧 Fixes & Improvements
+* **Smart Audio Power Management**: Disabled continuous wake-word listening (`micro_wake_word`) and powered off the audio amplifier (GPIO46) at boot so the CPU can enter sleep states (the voice assistant remains available on-demand via the `BOOT` button / GPIO0 or Home Assistant).
+* **Reduced Polling & Boot Overhead**: Increased sensor polling intervals (battery, Wi-Fi signal, SHTC3 temperature/humidity) to 5 minutes, disabled boot I2C scanning, and set logger verbosity to `WARN`.
+* **ESP-IDF Build Fix**: Removed the pinned `espressif/esp-nn==1.1.2` dependency to resolve version conflicts with `esp-tflite-micro` (1.4.1) in CI builds.
+
+---
+
 🇬🇧 **English** | 🇫🇷 **[Français](CHANGELOG.fr.md)**
 
 All notable changes to **CrownPanelMeteoStation** are documented in this file.
@@ -49,6 +62,7 @@ First stable release (**v1.0.0**) of the **ESPHome** configuration for the **Wav
 
 All notable changes to this project are documented in this file.
 
-[Unreleased]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.1.0...HEAD
+[v1.1.1]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/Unreleased...v1.1.1
+[Unreleased]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.1.0...Unreleased
 [v1.1.0]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.0.0...v1.1.0
 [v1.0.0]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/releases/tag/v1.0.0
