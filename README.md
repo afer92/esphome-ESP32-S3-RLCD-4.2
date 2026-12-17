@@ -1,4 +1,4 @@
-# ESP32-S3-RLCD-4.2 — ESPHome Configuration
+[# ESP32-S3-RLCD-4.2 — ESPHome Configuration
 
 [![GitHub Release](https://img.shields.io/github/v/release/afer92/esphome-ESP32-S3-RLCD-4.2)](https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/releases)
 [![ESPHome CI](https://img.shields.io/github/actions/workflow/status/afer92/esphome-ESP32-S3-RLCD-4.2/ci.yml?branch=main&label=ESPHome%20CI)](https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/actions/workflows/ci.yml)
@@ -246,3 +246,4 @@ template:
 ## 📄 License / Licence
 
 This project is open-source and available under the [GNU General Public License v3.0](LICENSE).
+](https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/edit/main/README.md)
