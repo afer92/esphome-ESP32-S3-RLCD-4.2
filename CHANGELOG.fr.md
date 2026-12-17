@@ -1,5 +1,15 @@
 # Journal des modifications (Changelog)
 
+🇬🇧 **[English](CHANGELOG.md)** | 🇫🇷 **Français**
+
+Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont documentées dans ce fichier.
+
+---
+
+## [Unreleased]
+
+---
+
 ## [v1.1.0] - 2026-12-06
 
 #### ✨ Nouveautés
@@ -39,5 +49,6 @@ Première version stable (**v1.0.0**) de la configuration **ESPHome** dédiée �
 
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.
 
+[Unreleased]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.1.0...HEAD
 [v1.1.0]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.0.0...v1.1.0
 [v1.0.0]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/releases/tag/v1.0.0
