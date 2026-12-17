@@ -1,5 +1,12 @@
 # Changelog
 
+🇬🇧 **English** | 🇫🇷 **[Français](CHANGELOG.fr.md)**
+
+All notable changes to **CrownPanelMeteoStation** are documented in this file.
+
+---
+
+## [Unreleased]
 ## [v1.1.1] - 2026-12-17
 
 #### ✨ What's New & Power Optimizations
@@ -10,16 +17,6 @@
 * **Smart Audio Power Management**: Disabled continuous wake-word listening (`micro_wake_word`) and powered off the audio amplifier (GPIO46) at boot so the CPU can enter sleep states (the voice assistant remains available on-demand via the `BOOT` button / GPIO0 or Home Assistant).
 * **Reduced Polling & Boot Overhead**: Increased sensor polling intervals (battery, Wi-Fi signal, SHTC3 temperature/humidity) to 5 minutes, disabled boot I2C scanning, and set logger verbosity to `WARN`.
 * **ESP-IDF Build Fix**: Removed the pinned `espressif/esp-nn==1.1.2` dependency to resolve version conflicts with `esp-tflite-micro` (1.4.1) in CI builds.
-
----
-
-🇬🇧 **English** | 🇫🇷 **[Français](CHANGELOG.fr.md)**
-
-All notable changes to **CrownPanelMeteoStation** are documented in this file.
-
----
-
-## [Unreleased]
 
 ---
 
