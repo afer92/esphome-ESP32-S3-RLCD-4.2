@@ -1,5 +1,14 @@
 # Journal des modifications (Changelog)
 
+🇬🇧 **[English](CHANGELOG.md)** | 🇫🇷 **Français**
+
+Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont documentées dans ce fichier.
+
+---
+
+## [Unreleased]
+
+---
 ## [v1.1.1] - 2026-12-17
 
 #### ✨ Nouveautés & Optimisations Énergétiques
@@ -10,16 +19,6 @@
 * **Gestion intelligente de l'audio** : Désactivation de l'écoute vocale continue (`micro_wake_word`) et coupure matérielle de l'amplificateur audio (GPIO46) au démarrage afin d'autoriser la mise en veille du processeur (l'assistant vocal reste activable via le bouton `BOOT` / GPIO0 ou depuis Home Assistant).
 * **Réduction de l'activité périodique** : Espacement des relevés de capteurs (batterie, signal Wi-Fi, température/humidité SHTC3) à 5 minutes, suppression du scan I2C au démarrage et passage des journaux en niveau `WARN`.
 * **Compilation ESP-IDF** : Suppression du verrouillage de version `espressif/esp-nn==1.1.2` pour assurer la compatibilité avec `esp-tflite-micro` (1.4.1) lors de la compilation automatique.
-
----
-
-🇬🇧 **[English](CHANGELOG.md)** | 🇫🇷 **Français**
-
-Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont documentées dans ce fichier.
-
----
-
-## [Unreleased]
 
 ---
 
@@ -62,7 +61,7 @@ Première version stable (**v1.0.0**) de la configuration **ESPHome** dédiée �
 
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.
 
+[Unreleased]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.1.1...HEAD
 [v1.1.1]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/Unreleased...v1.1.1
-[Unreleased]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.1.0...Unreleased
 [v1.1.0]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.0.0...v1.1.0
 [v1.0.0]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/releases/tag/v1.0.0
