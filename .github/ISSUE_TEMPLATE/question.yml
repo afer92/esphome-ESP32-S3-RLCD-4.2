@@ -1,0 +1,12 @@
+name: ❓ Question / Aide à la configuration
+description: Ask a question about hardware setup or Home Assistant integration / Poser une question sur le matériel ou l'intégration Home Assistant
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: textarea
+    id: question_body
+    attributes:
+      label: Your Question (Votre question)
+      description: Provide context about your Home Assistant setup or wiring / Précisez le contexte de votre installation Home Assistant ou matérielle.
+    validations:
+      required: true
