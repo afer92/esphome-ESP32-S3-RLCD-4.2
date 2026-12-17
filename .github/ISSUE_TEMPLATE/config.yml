@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📚 Documentation & Setup Guide (README)
+    url: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2#readme
+    about: Check the bilingual configuration guide before opening an issue / Consultez le guide bilingue avant d'ouvrir un ticket.
+  - name: 🚀 Web Installer (ESP Web Tools)
+    url: https://afer92.github.io/esphome-ESP32-S3-RLCD-4.2/
+    about: Flash the latest pre-compiled firmware directly from your browser / Flashez le dernier firmware précompilé depuis votre navigateur.
