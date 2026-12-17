@@ -1,4 +1,4 @@
-[# ESP32-S3-RLCD-4.2 — ESPHome Configuration
+# ESP32-S3-RLCD-4.2 — ESPHome Configuration
 
 [![GitHub Release](https://img.shields.io/github/v/release/afer92/esphome-ESP32-S3-RLCD-4.2)](https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/releases)
 [![ESPHome CI](https://img.shields.io/github/actions/workflow/status/afer92/esphome-ESP32-S3-RLCD-4.2/ci.yml?branch=main&label=ESPHome%20CI)](https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/actions/workflows/ci.yml)
@@ -25,8 +25,8 @@ This setup turns the board into a low-power indoor/outdoor weather station and a
 * **Indoor Climate**: Reads local temperature and humidity via the onboard **SHTC3** I2C sensor.
 * **Outdoor Weather**: Fetches outdoor temperature, humidity, wind speed/direction, and weather condition icons directly from a Home Assistant `weather` entity, plus the next upcoming weather change (`Next: at x:00`).
 * **Network & Status Header/Footer**: Displays Wi-Fi connection status (RSSI), active/muted microphone indicator, connected SSID, IP address, and RTC-backed date/time (`pcf85063`).
-* **Battery Monitoring & Deep Sleep**: Tracks battery voltage and percentage with a dynamic progress bar, plus configurable deep sleep cycles controlled from Home Assistant.
-* **Home Assistant Voice Assistant**: Supports onboard wake word detection (`micro_wake_word` with *"Okay Nabu"*), ES8311 DAC audio playback, ES7210 ADC microphone input, and hardware buttons.
+* **Battery Monitoring & Power Saving**: Tracks battery voltage and percentage with a dynamic progress bar, uses automatic ESP-IDF **Light Sleep** (`80 MHz` CPU + Wi-Fi `LIGHT` power save) to keep the volatile RLCD screen continuously visible, and enters infinite **deep sleep** with a warning screen when battery drops below **20%**.
+* **Home Assistant Voice Assistant**: Supports Push-to-Talk via hardware button (`GPIO0`), optional wake word detection (`micro_wake_word` with *"Okay Nabu"*), ES8311 DAC audio playback, and ES7210 ADC microphone input.
 
 ### 📋 Requirements
 
@@ -56,34 +56,26 @@ Before compiling and flashing `esp32s3rlcd.yaml`, update the following parameter
        dns1: 192.168.0.254
    ```
 
-4. **Home Assistant Local URL (Required for TTS Audio)** — In Home Assistant, go to **Settings → System → Network** and set your local IP address under **Local Network** (e.g., `http://0.xxx`). Without this, Home Assistant may send an external URL that the ESP32 cannot reach locally.
+4. **Home Assistant Local URL (Required for TTS Audio)** — In Home Assistant, go to **Settings → System → Network** and set your local IP address under **Local Network** (e.g., `http://192.168.0.xxx`). Without this, Home Assistant may send an external URL that the ESP32 cannot reach locally.
 
-5. **Home Assistant Entities**:
-   * **Weather Entity**: Update `.variables` at the top of the file:
-     ```yaml
-     .variables:
-       - &weather_entity "weather.forecast_maison"
-     ```
-   * **OTA Mode Helper**: Create an `input_boolean` in Home Assistant to block deep sleep during updates, and set its ID under `binary_sensor:`:
-     ```yaml
-     - platform: homeassistant
-       name: "OTA Mode"
-       id: ota_mode
-       entity_id: input_boolean.ota_mod
-     ```
+5. **Weather Entity** — Update `.variables` at the top of `esp32s3rlcd.yaml`:
+   ```yaml
+   .variables:
+     - &weather_entity "weather.forecast_maison"
+   ```
 
 ### 🔘 Hardware Controls
 
 | Pin | Function | Action |
 | :--- | :--- | :--- |
 | **GPIO0** (`Boot`) | Push-to-Talk | Hold to start Voice Assistant, release to stop |
-| **GPIO18** (`Key`) | Mute / Wakeup | Toggles microphone mute state; also wakes the ESP32 from deep sleep |
+| **GPIO18** (`Key`) | Mute / Wakeup | Toggles microphone mute state; also wakes the ESP32 from low-battery deep sleep |
 
-### 🔋 Deep Sleep Behavior
+### 🔋 Power Management & Low-Battery Protection
 
-* By default, **Prevent Sleep** is enabled (`RESTORE_DEFAULT_ON`) so the Voice Assistant remains responsive.
-* Turn off **Prevent Sleep** in Home Assistant to enable battery-saving deep sleep cycles (duration configurable via the **Sleep Duration** entity in hours).
-* Enabling **OTA Mode** in Home Assistant automatically prevents deep sleep on boot for reliable wireless updates.
+* **Always-On RLCD with Light Sleep**: Because a Reflective LCD (RLCD) is volatile and requires continuous power to retain its image, the firmware uses ESP-IDF automatic **Light Sleep** (`CONFIG_PM_ENABLE`, `Tickless Idle`, 80 MHz CPU cap) and Wi-Fi `power_save_mode: LIGHT` instead of periodic deep sleep.
+* **Smart Audio Idle**: At boot, the microphone is muted (`Mute: ON`), continuous wake word detection (`Use Wake Word: OFF`) is disabled, and the audio amplifier (`GPIO46`) is powered off so the CPU can remain in sleep states. You can still trigger the Voice Assistant anytime using the **Boot** button (`GPIO0`) or re-enable **Use Wake Word** in Home Assistant when plugged into USB power.
+* **Low-Battery Deep Sleep (< 20%)**: If the battery level drops below **20%**, the screen displays a bilingual low-battery warning for 5 seconds before entering **infinite deep sleep** (turning off the display to protect the cell). Press the **Key** button (`GPIO18`) or reboot after recharging to wake the device.
 
 ### 🌦️ Home Assistant Sensor for Next Weather Change (`sensor.meteo_prochain_changement`)
 
@@ -141,8 +133,8 @@ Ce projet transforme la carte en station météo intérieure/extérieure basse c
 * **Climat intérieur** : Mesure la température et l'humidité locales via le capteur I2C intégré **SHTC3**.
 * **Météo extérieure** : Récupère la température, l'humidité, la vitesse/direction du vent et les icônes météo depuis une entité `weather` de Home Assistant, ainsi que le prochain changement de temps (`Ensuite : à xh`).
 * **En-tête et pied de page complets** : Affiche l'état du Wi-Fi (RSSI), l'indicateur micro actif/muet, le SSID connecté, l'adresse IP, ainsi que l'heure et la date sauvegardées sur l'horloge RTC (`pcf85063`).
-* **Suivi batterie & Deep Sleep** : Affiche la tension et le pourcentage de batterie avec barre de progression dynamique, et gère des cycles de veille profonde configurables depuis Home Assistant.
-* **Assistant Vocal Home Assistant** : Détection locale du mot-clé *"Okay Nabu"* (`micro_wake_word`), sortie audio via DAC ES8311, microphone via ADC ES7210 et boutons physiques.
+* **Suivi batterie & Économie d'énergie** : Affiche la tension et le pourcentage de batterie avec barre de progression dynamique, utilise le mode **Light Sleep** automatique d'ESP-IDF (CPU à 80 MHz + économie Wi-Fi `LIGHT`) pour garder l'écran RLCD allumé en continu, et bascule en **deep sleep infini** avec écran d'alerte sous **20 %** de batterie.
+* **Assistant Vocal Home Assistant** : Activation Push-to-Talk via bouton physique (`GPIO0`), détection locale optionnelle du mot-clé *"Okay Nabu"* (`micro_wake_word`), sortie audio via DAC ES8311 et microphone via ADC ES7210.
 
 ### 📋 Prérequis
 
@@ -172,34 +164,26 @@ Avant de compiler et flasher `esp32s3rlcd.yaml`, adaptez les éléments suivants
        dns1: 192.168.0.254
    ```
 
-4. **URL locale Home Assistant (Requise pour l'audio TTS)** — Dans Home Assistant, allez dans **Paramètres → Système → Réseau** et renseignez votre adresse IP locale sous **Réseau local** (ex. `http://0.xxx`). Sans cela, Home Assistant risque d'envoyer une URL externe inaccessible localement par l'ESP32.
+4. **URL locale Home Assistant (Requise pour l'audio TTS)** — Dans Home Assistant, allez dans **Paramètres → Système → Réseau** et renseignez votre adresse IP locale sous **Réseau local** (ex. `http://192.168.0.xxx`). Sans cela, Home Assistant risque d'envoyer une URL externe inaccessible localement par l'ESP32.
 
-5. **Entités Home Assistant** :
-   * **Entité météo** : Modifiez l'ancre `.variables` en haut du fichier :
-     ```yaml
-     .variables:
-       - &weather_entity "weather.forecast_maison"
-     ```
-   * **Mode OTA** : Créez une entrée `input_boolean` dans Home Assistant pour bloquer la veille profonde pendant les mises à jour, et renseignez son identifiant sous `binary_sensor:` :
-     ```yaml
-     - platform: homeassistant
-       name: "OTA Mode"
-       id: ota_mode
-       entity_id: input_boolean.ota_mod
-     ```
+5. **Entité météo** — Modifiez l'ancre `.variables` en haut de `esp32s3rlcd.yaml` :
+   ```yaml
+   .variables:
+     - &weather_entity "weather.forecast_maison"
+   ```
 
 ### 🔘 Boutons physiques
 
 | Broche | Fonction | Action |
 | :--- | :--- | :--- |
 | **GPIO0** (`Boot`) | Push-to-Talk | Maintenir appuyé pour parler à l'assistant vocal, relâcher pour arrêter |
-| **GPIO18** (`Key`) | Mute / Réveil | Active/désactive le micro (muet) ; réveille également l'ESP32 du *deep sleep* |
+| **GPIO18** (`Key`) | Mute / Réveil | Active/désactive le micro (muet) ; réveille également l'ESP32 du *deep sleep* batterie faible |
 
-### 🔋 Gestion du Deep Sleep (Veille profonde)
+### 🔋 Gestion de l'énergie et protection batterie faible
 
-* Par défaut, l'interrupteur **Prevent Sleep** est activé (`RESTORE_DEFAULT_ON`) afin que l'assistant vocal reste à l'écoute en permanence.
-* Désactivez **Prevent Sleep** dans Home Assistant pour activer les cycles de veille profonde sur batterie (durée réglable en heures via l'entité **Sleep Duration**).
-* L'activation de **OTA Mode** dans Home Assistant empêche automatiquement la mise en veille au démarrage afin de faciliter les mises à jour sans fil.
+* **Écran RLCD toujours actif en Light Sleep** : Un écran LCD réflectif (RLCD) étant volatil et nécessitant une alimentation continue pour conserver son affichage, le firmware exploite le mode **Light Sleep** automatique d'ESP-IDF (`CONFIG_PM_ENABLE`, `Tickless Idle`, fréquence CPU limitée à 80 MHz) et le mode `power_save_mode: LIGHT` du Wi-Fi plutôt que des cycles périodiques de *deep sleep*.
+* **Mise en veille de l'audio au repos** : Au démarrage, le micro est coupé (`Mute: ON`), l'écoute continue du mot-clé (`Use Wake Word: OFF`) est désactivée et l'amplificateur audio (`GPIO46`) est éteint afin de laisser le processeur dormir. L'assistant vocal reste utilisable à tout moment par appui sur le bouton **Boot** (`GPIO0`), ou en réactivant **Use Wake Word** dans Home Assistant lorsque la carte est branchée sur secteur.
+* **Protection batterie faible (< 20 %)** : Si le niveau de batterie descend sous **20 %**, un message d'alerte bilingue s'affiche à l'écran pendant 5 secondes avant de basculer en **deep sleep infini** (coupant l'écran pour protéger l'accumulateur). Appuyez sur le bouton **Key** (`GPIO18`) ou redémarrez la carte après recharge pour la réveiller.
 
 ### 🌦️ Capteur Home Assistant pour « Ensuite : à xh » (`sensor.meteo_prochain_changement`)
 
@@ -246,4 +230,3 @@ template:
 ## 📄 License / Licence
 
 This project is open-source and available under the [GNU General Public License v3.0](LICENSE).
-](https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/edit/main/README.md)
