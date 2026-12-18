@@ -1,14 +1,26 @@
 # Journal des modifications (Changelog)
 
-🇬🇧 **[English](CHANGELOG.md)** | 🇫🇷 **Français**
-
-Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont documentées dans ce fichier.
-
----
+Toutes les modifications notables de ce projet sont documentées dans ce fichier.
 
 ## [Unreleased]
 
 ---
+
+## [v1.2.0] - 2026-12-18
+
+#### ✨ Nouveautés & Optimisations Énergétiques
+* **Mode Wi-Fi en veille (`Wi-Fi en veille (Éco)`)** : Coupure automatique de la radio Wi-Fi (`wifi.disable`) entre les cycles de synchronisation de 15 minutes afin de réduire drastiquement la consommation sur batterie tout en affichant une icône veille (`zZ`) et l'état dédié sur l'écran.
+* **Horloge matérielle autonome (`pcf85063`)** : Mise à jour de l'heure et de la date chaque minute directement depuis la RTC intégrée lorsque le Wi-Fi est coupé.
+* **Light Sleep ESP-IDF (10–80 MHz)** : Activation de la gestion dynamique d'alimentation (`CONFIG_PM_ENABLE`, `Tickless Idle`, plage CPU 10–80 MHz) et désactivation de la PSRAM inutile pour maintenir l'écran RLCD actif en continu avec une consommation minimale.
+* **Protection batterie faible (< 20 %)** : Affichage d'un écran d'alerte bilingue pendant 5 secondes lorsque la batterie passe sous 20 %, suivi d'un passage automatique en **deep sleep infini** (réveil manuel par appui sur le bouton `KEY` / GPIO18).
+
+#### 🔧 Contrôles & Améliorations
+* **Réveil Wi-Fi intelligent à la demande** : L'appui sur le bouton `BOOT` (GPIO0) réactive instantanément le Wi-Fi avant de démarrer l'assistant vocal Push-to-Talk, puis le remet en veille une fois la réponse terminée.
+* **Nouvelles entités Home Assistant** : Ajout de l'interrupteur **Always Keep WiFi On** (pour maintenir la connexion active lors des mises à jour OTA ou de l'écoute vocale continue) et du bouton **Sync WiFi Now** pour forcer une synchronisation immédiate.
+* **Gestion audio au repos & Compilation** : Coupure matérielle de l'ampli audio (`GPIO46`) et désactivation par défaut de l'écoute vocale continue (`ALWAYS_OFF`), espacement des relevés capteurs et suppression du verrouillage `espressif/esp-nn==1.1.2` pour la compatibilité CI ESP-IDF.
+
+---
+
 ## [v1.1.1] - 2026-12-17
 
 #### ✨ Nouveautés & Optimisations Énergétiques
@@ -61,7 +73,8 @@ Première version stable (**v1.0.0**) de la configuration **ESPHome** dédiée �
 
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.
 
-[Unreleased]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.1.1...HEAD
-[v1.1.1]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/Unreleased...v1.1.1
+[Unreleased]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.2.0...HEAD
+[v1.2.0]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.1.1...v1.2.0
+[v1.1.1]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.1.0...v1.1.1
 [v1.1.0]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.0.0...v1.1.0
 [v1.0.0]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/releases/tag/v1.0.0

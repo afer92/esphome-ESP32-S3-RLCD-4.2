@@ -1,12 +1,26 @@
 # Changelog
 
-🇬🇧 **English** | 🇫🇷 **[Français](CHANGELOG.fr.md)**
+All notable changes to this project are documented in this file.
 
-All notable changes to **CrownPanelMeteoStation** are documented in this file.
+## [Unreleased]
 
 ---
 
-## [Unreleased]
+## [v1.2.0] - 2026-12-18
+
+#### ✨ What's New & Power Optimizations
+* **On-Demand Wi-Fi Sleep Mode (`Wi-Fi Sleep (Eco)`)**: Automatically disables the Wi-Fi radio (`wifi.disable`) between 15-minute sync cycles to drastically reduce battery drain while displaying a dedicated sleep icon (`zZ`) and status message on screen.
+* **Autonomous Hardware RTC (`pcf85063`)**: Keeps the on-screen clock and date updated every minute directly from the onboard RTC while Wi-Fi is sleeping.
+* **ESP-IDF Light Sleep (10–80 MHz)**: Enabled dynamic power management (`CONFIG_PM_ENABLE`, `Tickless Idle`, 10–80 MHz CPU scaling) and disabled unused PSRAM to keep the volatile RLCD screen continuously readable with minimal idle draw.
+* **Low-Battery Protection (< 20%)**: Displays a 5-second bilingual warning screen when battery drops below 20%, followed by an automatic **infinite deep sleep** state to prevent over-discharge (manual wake-up via the `KEY` button / GPIO18).
+
+#### 🔧 Controls & Improvements
+* **Smart On-Demand Wi-Fi Wakeup**: Pressing the `BOOT` button (GPIO0) automatically wakes Wi-Fi before starting the Push-to-Talk Voice Assistant, then returns Wi-Fi to sleep after the response finishes.
+* **New Home Assistant Entities**: Added the **Always Keep WiFi On** switch (to keep Wi-Fi active during OTA updates or continuous wake-word listening) and the **Sync WiFi Now** button for immediate manual synchronization.
+* **Idle Audio Shutdown & Build Fix**: Powered off the audio amplifier (`GPIO46`) and disabled continuous wake-word listening (`ALWAYS_OFF`) at boot, increased sensor polling intervals, and removed the pinned `espressif/esp-nn==1.1.2` dependency to fix ESP-IDF CI builds.
+
+---
+
 ## [v1.1.1] - 2026-12-17
 
 #### ✨ What's New & Power Optimizations
@@ -59,7 +73,8 @@ First stable release (**v1.0.0**) of the **ESPHome** configuration for the **Wav
 
 All notable changes to this project are documented in this file.
 
-[Unreleased]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.1.1...HEAD
-[v1.1.1]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/Unreleased...v1.1.1
+[Unreleased]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.2.0...HEAD
+[v1.2.0]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.1.1...v1.2.0
+[v1.1.1]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.1.0...v1.1.1
 [v1.1.0]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.0.0...v1.1.0
 [v1.0.0]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/releases/tag/v1.0.0
