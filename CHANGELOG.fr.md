@@ -6,6 +6,21 @@ Toutes les modifications notables de ce projet sont documentées dans ce fichier
 
 ---
 
+## [v1.2.1] - 2026-12-20
+
+#### ✨ Nouveautés & Optimisations Énergétiques
+* **Mode Wi-Fi en veille (`Wi-Fi en veille (Éco)`)** : Coupure automatique de la radio Wi-Fi (`wifi.disable`) entre les cycles de synchronisation de 15 minutes afin de prolonger l'autonomie (~23,5 h continues mesurées), avec icône veille (`zZ`) et horloge matérielle RTC autonome (`pcf85063`).
+* **Mise en veille matérielle I2C des codecs audio** : Extinction profonde via registres I2C des puces **ES8311 (`0x18`)** et **ES7210 (`0x40`)** (`< 10 µA`) et coupure de l'ampli (`GPIO46`) au repos, avec réveil et réinitialisation automatiques à la demande (`Boot` / `GPIO0`, mot-clé ou `Play Tune`).
+* **Light Sleep ESP-IDF & Rafraîchissements groupés** : Plafonnement dynamique du CPU (`10–80 MHz`), désactivation de la PSRAM inutile et regroupement des mises à jour d'écran (`freq_refresh: 5` min) pour limiter l'activité SPI.
+* **Protection batterie faible (< 20 %) & Courbe Li-Ion lissée** : Calibration linéaire régulière (`4,16 V` = 100 % jusqu'à `3,42 V` = 20 %) avec affichage d'un écran d'alerte bilingue pendant 5 secondes avant passage en **deep sleep infini** (réveil manuel via le bouton `KEY` / GPIO18).
+
+#### 🔧 Contrôles & Réglages dans Home Assistant
+* **Calibration en direct sans recompilation** : Ajout des entités de configuration **Battery Voltage Multiplier** (`2.989` par défaut), **Temperature Offset** (`-3.0 °C` par défaut) et **Humidity Offset** (`+10.0 %` par défaut), sauvegardées en mémoire Flash.
+* **Nouvelles entités de contrôle Wi-Fi** : Ajout de l'interrupteur **Always Keep WiFi On** (pour maintenir la connexion lors des mises à jour OTA ou de l'écoute vocale continue) et du bouton **Sync WiFi Now**.
+* **Correctif CI ESP-IDF** : Suppression du verrouillage de version `espressif/esp-nn==1.1.2` pour assurer la compatibilité avec `esp-tflite-micro` (1.4.1).
+
+---
+
 ## [v1.2.0] - 2026-12-18
 
 #### ✨ Nouveautés & Optimisations Énergétiques
@@ -73,7 +88,8 @@ Première version stable (**v1.0.0**) de la configuration **ESPHome** dédiée �
 
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.
 
-[Unreleased]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.2.1...HEAD
+[v1.2.1]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.2.0...v1.2.1
 [v1.2.0]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.1.1...v1.2.0
 [v1.1.1]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.1.0...v1.1.1
 [v1.1.0]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.0.0...v1.1.0

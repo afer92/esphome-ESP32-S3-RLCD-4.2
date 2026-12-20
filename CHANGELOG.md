@@ -6,6 +6,21 @@ All notable changes to this project are documented in this file.
 
 ---
 
+## [v1.2.1] - 2026-12-20
+
+#### ✨ What's New & Power Optimizations
+* **On-Demand Wi-Fi Sleep Mode (`Wi-Fi Sleep (Eco)`)**: Automatically disables the Wi-Fi radio (`wifi.disable`) between 15-minute sync cycles (~23.5 hours continuous runtime measured on internal battery), featuring a dedicated sleep icon (`zZ`) and autonomous hardware RTC clock updates (`pcf85063`).
+* **Hardware I2C Audio Codec Power-Down**: Puts the **ES8311 DAC (`0x18`)** and **ES7210 ADC (`0x40`)** into hardware I2C deep sleep (`< 10 µA`) and powers off the speaker amplifier (`GPIO46`) when idle, automatically waking and re-initializing them on demand (`Boot` / `GPIO0`, wake word, or `Play Tune`).
+* **ESP-IDF Light Sleep & Grouped Display Updates**: Dynamic CPU frequency scaling (`10–80 MHz`), unused PSRAM disabled, and grouped screen updates (`freq_refresh: 5` min) to eliminate redundant SPI redraws.
+* **Low-Battery Protection (< 20%) & Smoothed Li-Ion Curve**: Evenly spaced linear voltage curve (`4.16 V` = 100% down to `3.42 V` = 20%) with a 5-second bilingual warning screen before entering **infinite deep sleep** (manual wake-up via the `KEY` button / GPIO18).
+
+#### 🔧 Controls & Live Home Assistant Calibration
+* **Runtime Calibration Entities**: Added persistent configuration sliders for **Battery Voltage Multiplier** (default `2.989`), **Temperature Offset** (default `-3.0 °C`), and **Humidity Offset** (default `+10.0 %`) without recompiling.
+* **New Wi-Fi Control Entities**: Added the **Always Keep WiFi On** switch (for OTA updates or continuous wake-word listening) and the **Sync WiFi Now** button.
+* **ESP-IDF CI Build Fix**: Removed the pinned `espressif/esp-nn==1.1.2` dependency to resolve version conflicts with `esp-tflite-micro` (1.4.1).
+
+---
+
 ## [v1.2.0] - 2026-12-18
 
 #### ✨ What's New & Power Optimizations
@@ -73,7 +88,8 @@ First stable release (**v1.0.0**) of the **ESPHome** configuration for the **Wav
 
 All notable changes to this project are documented in this file.
 
-[Unreleased]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.2.1...HEAD
+[v1.2.1]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.2.0...v1.2.1
 [v1.2.0]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.1.1...v1.2.0
 [v1.1.1]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.1.0...v1.1.1
 [v1.1.0]: https://github.com/afer92/esphome-ESP32-S3-RLCD-4.2/compare/v1.0.0...v1.1.0
