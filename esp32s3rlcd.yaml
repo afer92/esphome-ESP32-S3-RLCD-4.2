@@ -6,6 +6,7 @@ substitutions:
   name: "waveshare-esp32-s3-rlcd-42"
   friendly_name: "Waveshare ESP32-S3-RLCD-4.2"
   txt_title: "ESP32-S3-RLCD-4.2"
+  freq_refresh: 5 # Intervalle de rafraîchissement écran & RTC (en minutes)
   
 .variables:
   - &weather_entity "weather.forecast_maison"
@@ -21,7 +22,7 @@ esphome:
 
   on_shutdown:
     then:
-      - switch.turn_off: speaker_enable # Coupe l'alimentation de l'ampli audio
+      - script.execute: audio_codecs_sleep
       - micro_wake_word.stop:
       - globals.set:
           id: gtemp
@@ -146,7 +147,7 @@ globals:
 time:
   - platform: pcf85063
     id: esptime
-    update_interval: 1min # Maintient l'heure à jour même quand le Wi-Fi est coupé
+    update_interval: "${freq_refresh}min" # Maintient l'heure à jour même quand le Wi-Fi est coupé
   - platform: homeassistant
     id: ha_time
     on_time_sync:
@@ -293,7 +294,7 @@ display:
     cs_pin: GPIO40
     dc_pin: GPIO5
     reset_pin: GPIO41
-    update_interval: 1min
+    update_interval: "${freq_refresh}min"
     lambda: |-
       char buf[32];
       int x1, y1, w, h;
@@ -603,7 +604,7 @@ sensor:
     attenuation: 12db
     update_interval: 15min
     filters:
-      - multiply: 3.0
+      - lambda: 'return x * id(bat_voltage_multiplier).state;'
 
   - platform: copy
     source_id: bat_voltage
@@ -614,21 +615,20 @@ sensor:
       - calibrate_linear:
           method: exact
           datapoints:
-          - 2.95 -> 2.0
-          - 3.05 -> 4.0
-          - 3.23 -> 10.0
-          - 3.35 -> 16.0
+          - 2.95 -> 0.0
+          - 3.15 -> 5.0
+          - 3.30 -> 10.0
+          - 3.37 -> 15.0
           - 3.42 -> 20.0
-          - 3.50 -> 30.0
-          - 3.54 -> 40.0
+          - 3.49 -> 30.0
+          - 3.57 -> 40.0
           - 3.65 -> 50.0
           - 3.74 -> 60.0
           - 3.84 -> 70.0
           - 3.94 -> 80.0
-          - 4.026 -> 90.0
-          - 4.056 -> 96.0
-          - 4.07  -> 99.0
-          - 4.16  -> 100.0
+          - 4.04 -> 90.0
+          - 4.10 -> 95.0
+          - 4.16 -> 100.0
       - clamp:
           min_value: 0
           max_value: 100
@@ -641,6 +641,7 @@ sensor:
                 level: WARN
                 format: "Batterie faible (%.1f%% < 20%%), affichage alerte et deep sleep infini."
                 args: ['x']
+            - script.execute: audio_codecs_sleep
             - globals.set:
                 id: glow_bat_alert
                 value: "true"
@@ -658,7 +659,6 @@ sensor:
       - globals.set:
           id: gweather_temp
           value: !lambda 'return x;'
-      - component.update: my_display
 
   - platform: homeassistant
     id: ha_weather_humidity
@@ -669,7 +669,6 @@ sensor:
       - globals.set:
           id: gweather_hum
           value: !lambda 'return x;'
-      - component.update: my_display
 
   - platform: wifi_signal
     name: "WiFi Signal"
@@ -686,7 +685,6 @@ sensor:
       - globals.set:
           id: gweather_wind
           value: !lambda 'return x;'
-      - component.update: my_display
         
   - platform: homeassistant
     id: ha_weather_wind_bearing
@@ -699,7 +697,6 @@ sensor:
           int idx = ((int)((x + 22.5f) / 45.0f)) % 8;
           if (idx < 0) idx += 8;
           id(gweather_wind_dir) = idx;
-      - component.update: my_display
         
 #----------------------------
 
@@ -708,16 +705,17 @@ sensor:
 #=============================================================
 
   - platform: shtcx
+    id: shtc3_sensor
     temperature:
       id: temp_sensor
       name: "Temperature"
       filters:
-        - offset: -3.0
+        - lambda: 'return x + id(temp_offset).state;'
     humidity:
       id: hum_sensor
       name: "Humidity"
       filters:
-        - offset: 10.0
+        - lambda: 'return x + id(hum_offset).state;'
     address: 0x70
     update_interval: 5min
     i2c_id: bus_a
@@ -751,19 +749,14 @@ text_sensor:
           } else {
             id(gweather) = 0;
           }
-      - component.update: my_display
 
   - platform: wifi_info
     ip_address:
       name: "IP Address"
       id: wifi_ip
-      on_value:
-        - component.update: my_display
     ssid:
       name: "Connected SSID"
       id: wifi_ssid_sensor
-      on_value:
-        - component.update: my_display          
 
   - platform: homeassistant
     id: ha_weather_next
@@ -772,7 +765,6 @@ text_sensor:
       - globals.set:
           id: gweather_next
           value: !lambda 'return x;'
-      - component.update: my_display          
           
 #=============================================================
 # Voice Assistant Configuration
@@ -837,6 +829,8 @@ micro_wake_word:
     - model: okay_nabu
   on_wake_word_detected:
     - micro_wake_word.stop:
+    - script.execute: audio_codecs_wake
+    - script.wait: audio_codecs_wake
     - switch.turn_on: speaker_enable
     - globals.set:
         id: gva_listening
@@ -861,6 +855,8 @@ voice_assistant:
   noise_suppression_level: 2
   auto_gain: 31dBFS
   on_start:
+    - script.execute: audio_codecs_wake
+    - script.wait: audio_codecs_wake
     - switch.turn_on: speaker_enable
     - globals.set:
         id: gva_listening
@@ -875,7 +871,6 @@ voice_assistant:
     - globals.set:
         id: gva_listening
         value: "false"
-    - switch.turn_off: speaker_enable
     - component.update: my_display
     - script.execute: restart_mww
   on_end:
@@ -911,12 +906,49 @@ voice_assistant:
             - not:
                 switch.is_on: mute_switch
         then:
+          - script.execute: audio_codecs_wake
+          - script.wait: audio_codecs_wake
           - micro_wake_word.start:
   on_client_disconnected:
     - micro_wake_word.stop:
+    - script.execute: audio_codecs_sleep
 
 
 script:
+  - id: audio_codecs_sleep
+    mode: restart
+    then:
+      - switch.turn_off: speaker_enable
+      - lambda: |-
+          // Mise en veille profonde matérielle ES8311 (DAC 0x18)
+          uint8_t es8311_pdn1[2] = {0x0D, 0xFC};
+          uint8_t es8311_pdn2[2] = {0x0E, 0x6A};
+          uint8_t es8311_csm[2]  = {0x00, 0x1F};
+          id(bus_a).write(0x18, es8311_pdn1, 2);
+          id(bus_a).write(0x18, es8311_pdn2, 2);
+          id(bus_a).write(0x18, es8311_csm, 2);
+
+          // Mise en veille profonde matérielle ES7210 (ADC 0x40)
+          uint8_t es7210_pdn[2] = {0x06, 0xFF};
+          uint8_t es7210_clk[2] = {0x01, 0x7F};
+          id(bus_a).write(0x40, es7210_pdn, 2);
+          id(bus_a).write(0x40, es7210_clk, 2);
+
+  - id: audio_codecs_wake
+    mode: single
+    then:
+      - lambda: |-
+          // Sortie de reset CSM ES8311 (0x18) et horloges ES7210 (0x40) avant réinitialisation ESPHome
+          uint8_t es8311_wake[2] = {0x00, 0x80};
+          id(bus_a).write(0x18, es8311_wake, 2);
+          uint8_t es7210_wake[2] = {0x01, 0x00};
+          id(bus_a).write(0x40, es7210_wake, 2);
+      - delay: 20ms
+      - lambda: |-
+          id(es8311_dac).setup();
+          id(es7210_adc).setup();
+      - delay: 50ms
+
   - id: wifi_sync_cycle
     mode: restart
     then:
@@ -947,6 +979,9 @@ script:
                 value: "true"
             - wifi.disable:
             - component.update: my_display
+            - script.execute: audio_codecs_sleep
+          else:
+            - component.update: my_display
 
   - id: restart_mww
     then:
@@ -968,6 +1003,8 @@ script:
                   switch.is_on: mute_switch
           then:
             - micro_wake_word.start:
+          else:
+            - script.execute: audio_codecs_sleep
 
 select:
   - platform: template
@@ -1017,6 +1054,7 @@ switch:
     on_turn_on:
       - micro_wake_word.stop:
       - voice_assistant.stop:
+      - script.execute: audio_codecs_sleep
       - component.update: my_display
     on_turn_off:
       - component.update: my_display
@@ -1024,6 +1062,8 @@ switch:
           condition:
             switch.is_on: use_wake_word_switch
           then:
+            - script.execute: audio_codecs_wake
+            - script.wait: audio_codecs_wake
             - micro_wake_word.start:
 
   - platform: template
@@ -1033,16 +1073,19 @@ switch:
     optimistic: true
     restore_mode: ALWAYS_OFF
     on_turn_on:
-      # L'écoute vocale continue nécessite le Wi-Fi actif
+      # L'écoute vocale continue nécessite le Wi-Fi actif et les codecs réveillés
       - switch.turn_on: keep_wifi_on_switch
       - if:
           condition:
             not:
               switch.is_on: mute_switch
           then:
+            - script.execute: audio_codecs_wake
+            - script.wait: audio_codecs_wake
             - micro_wake_word.start:
     on_turn_off:
       - micro_wake_word.stop:
+      - script.execute: audio_codecs_sleep
 
 # RTTTL ringtone: synthesized and played directly through the speaker
 rtttl:
@@ -1053,6 +1096,8 @@ button:
   - platform: template
     name: "Play Tune"
     on_press:
+      - script.execute: audio_codecs_wake
+      - script.wait: audio_codecs_wake
       - switch.turn_on: speaker_enable
       - rtttl.play: "NokiaTune:d=4,o=5,b=225:8e6,8d6,4f#,4g#,8c#6,8b,4d,4e,8b,8a,4c#,4e,2a"
 
@@ -1070,7 +1115,8 @@ binary_sensor:
       inverted: true
       mode: INPUT
     on_press:
-      # Réveille le Wi-Fi si nécessaire avant de lancer l'assistant vocal
+      # Réveille les codecs audio et le Wi-Fi avant de lancer l'assistant vocal
+      - script.execute: audio_codecs_wake
       - if:
           condition:
             not:
@@ -1085,6 +1131,7 @@ binary_sensor:
                 condition:
                   api.connected:
                 timeout: 8s
+      - script.wait: audio_codecs_wake
       - voice_assistant.start:
     on_release:
       - voice_assistant.stop:
@@ -1100,6 +1147,56 @@ binary_sensor:
       - switch.toggle: mute_switch
 
 number:
+  - platform: template
+    name: "Battery Voltage Multiplier"
+    id: bat_voltage_multiplier
+    icon: mdi:sine-wave
+    entity_category: "config"
+    min_value: 2.500
+    max_value: 3.500
+    step: 0.001
+    initial_value: 2.989
+    optimistic: true
+    restore_value: true
+    set_action:
+      then:
+        - component.update: bat_voltage
+        - component.update: my_display
+
+  - platform: template
+    name: "Temperature Offset"
+    id: temp_offset
+    icon: mdi:thermometer-lines
+    entity_category: "config"
+    unit_of_measurement: "°C"
+    min_value: -10.0
+    max_value: 10.0
+    step: 0.1
+    initial_value: -3.0
+    optimistic: true
+    restore_value: true
+    set_action:
+      then:
+        - component.update: shtc3_sensor
+        - component.update: my_display
+
+  - platform: template
+    name: "Humidity Offset"
+    id: hum_offset
+    icon: mdi:water-percent
+    entity_category: "config"
+    unit_of_measurement: "%"
+    min_value: -30.0
+    max_value: 30.0
+    step: 0.5
+    initial_value: 10.0
+    optimistic: true
+    restore_value: true
+    set_action:
+      then:
+        - component.update: shtc3_sensor
+        - component.update: my_display
+
   - platform: template
     name: "TTS Volume"
     id: tts_volume
